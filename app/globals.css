@@ -1,0 +1,254 @@
+@import "tailwindcss";
+@import "lenis/dist/lenis.css";
+
+/* ──────────────────────────────────────────────────────────────
+   Design tokens, taken from the building and from El Salvador:
+   the menu's cream paper, the brick walls, the clay roof tiles,
+   the palms by the door, and the blue of the sign over the roof
+   (also the blue of the Salvadoran flag, and of añil, its indigo).
+   ────────────────────────────────────────────────────────────── */
+:root {
+  --paper: #f4ecdf; /* the menu page */
+  --sand: #e8dcc8; /* a shade deeper, for bands and cards */
+  --ink: #201714; /* black coffee */
+  --brick: #96301f; /* the walls */
+  --clay: #c26a3d; /* roof tiles and floor: large type and line work only */
+  --ember: #2a1814; /* brick in the evening: dark sections */
+  --anil: #1b3a7a; /* the sign, the flag, indigo */
+  --night: #0b1533; /* the same blue after sunset */
+  --palm: #55633b; /* the palms by the door: line work only */
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --gutter: clamp(1.25rem, 5vw, 5rem);
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-sand: var(--sand);
+  --color-ink: var(--ink);
+  --color-brick: var(--brick);
+  --color-clay: var(--clay);
+  --color-ember: var(--ember);
+  --color-anil: var(--anil);
+  --color-night: var(--night);
+  --color-palm: var(--palm);
+
+  --font-display: var(--font-cormorant), "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-sans: var(--font-manrope), "Avenir Next", "Segoe UI", system-ui, sans-serif;
+
+  --text-display: clamp(3.4rem, 11.5vw, 15.5rem);
+  --text-title: clamp(2.6rem, 6.2vw, 7.75rem);
+  --text-heading: clamp(1.7rem, 2.8vw, 3.1rem);
+  --text-lede: clamp(1.0625rem, 1.25vw, 1.45rem);
+}
+
+@layer base {
+  html {
+    background: var(--paper);
+    color: var(--ink);
+    -webkit-text-size-adjust: 100%;
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background: var(--brick);
+    color: var(--paper);
+  }
+
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
+
+  a,
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Sections are reached from the header's links; leave room for the header. */
+  section[id] {
+    scroll-margin-top: 4.5rem;
+  }
+}
+
+/* "wide:" — screens clearly wider than tall. The upright video of the dining room stands in
+   an arch there, and fills the screen everywhere else (see Inside.tsx; MQ.wide in lib/gsap.ts). */
+@custom-variant wide {
+  @media (min-aspect-ratio: 5/4) {
+    @slot;
+  }
+}
+
+/* Headline serif: light, tight, a little old-world. */
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 300;
+  letter-spacing: -0.022em;
+  line-height: 0.95;
+}
+
+/* Small capital labels. */
+@utility label {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+@utility wrap {
+  width: 100%;
+  padding-inline: var(--gutter);
+  margin-inline: auto;
+  max-width: 124rem;
+}
+
+/* The building's arched windows: every photo on the site sits in one. */
+@utility arch {
+  border-radius: 999px 999px 0 0;
+  overflow: hidden;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ── Brickwork: mortar lines in running bond, drawn in the current text colour. ── */
+.bricks {
+  background-color: currentColor;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='112' height='56'%3E%3Cpath d='M0 .5h112M0 28.5h112M.5 0v28M56.5 28v28' fill='none' stroke='%23000'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='112' height='56'%3E%3Cpath d='M0 .5h112M0 28.5h112M.5 0v28M56.5 28v28' fill='none' stroke='%23000'/%3E%3C/svg%3E");
+  -webkit-mask-size: 112px 56px;
+  mask-size: 112px 56px;
+}
+
+/* A quiet underline that grows from the left on hover. */
+.link {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 0.5s var(--ease-out);
+}
+.link:hover,
+.link:focus-visible {
+  background-size: 100% 1px;
+}
+
+/* ── Loading curtain: only shown when JS is running (class set by the inline script in
+      the layout). If the app never starts, it fades by itself after 6 seconds. ── */
+.curtain {
+  display: none;
+}
+html.is-loading .curtain {
+  display: flex;
+  animation: curtain-failsafe 0.6s 6s forwards;
+}
+html.is-loading body {
+  overflow: hidden;
+}
+/* Its words wait for the display font (Curtain.tsx switches them on). */
+.curtain [data-curtain-text] {
+  visibility: hidden;
+}
+@keyframes curtain-failsafe {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* ── Hero and the walk inside: which of the three captions is current (set from the scroll position). ── */
+.hero-steps li {
+  opacity: 0.45;
+  transition: opacity 0.5s;
+}
+.hero-steps li::before {
+  content: "";
+  display: inline-block;
+  width: 1.25rem;
+  height: 1px;
+  margin-right: 0.75rem;
+  vertical-align: middle;
+  background: currentColor;
+  transform-origin: left;
+  transform: scaleX(0.4);
+  transition: transform 0.5s var(--ease-out);
+}
+[data-step="0"] .hero-steps li:nth-child(1),
+[data-step="1"] .hero-steps li:nth-child(2),
+[data-step="2"] .hero-steps li:nth-child(3) {
+  opacity: 1;
+}
+[data-step="0"] .hero-steps li:nth-child(1)::before,
+[data-step="1"] .hero-steps li:nth-child(2)::before,
+[data-step="2"] .hero-steps li:nth-child(3)::before {
+  transform: scaleX(1);
+}
+
+/* ── Footer: on screens tall enough to show all of it, it is pinned to the bottom of the
+      screen, under the page, and the page lifts off it at the end (see ScrollFx). ── */
+@media (min-width: 1024px) and (min-height: 760px) and (prefers-reduced-motion: no-preference) {
+  .uncover {
+    position: sticky;
+    bottom: 0;
+  }
+}
+
+/* ── Marquee ── */
+@keyframes marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+.marquee-track {
+  animation: marquee var(--marquee-duration, 40s) linear infinite;
+  will-change: transform;
+}
+
+/* ── The scroll cue under the hero headline ── */
+@keyframes cue {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  45% {
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+  55% {
+    transform: scaleY(1);
+    transform-origin: bottom;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+}
+.cue-line {
+  animation: cue 2.4s var(--ease-out) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track,
+  .cue-line {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
