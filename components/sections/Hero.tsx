@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { gsap, useGSAP, MQ, whenReady, reportHeroProgress } from "@/lib/gsap";
 import { createSequence, firstPass, slowConnection } from "@/lib/sequence";
+import { holdInWindow } from "@/lib/entrance";
 import frames from "@/content/frames.generated.json";
 import { business } from "@/content/business";
 
@@ -127,23 +128,22 @@ export function Hero() {
         // title is not re-split into lines by script: that changed how it wrapped while the
         // animation ran, and it jumped back when the animation ended.)
         gsap.set("[data-hero-a]", { autoAlpha: 1 });
-        // Seen through the window of the loading curtain the street is a little too close;
-        // it settles back as the window opens (below).
-        gsap.set(el, { scale: 1.16 });
+        // Behind the loading curtain the street is held small, so the whole house stands in
+        // the curtain's window; it grows back to full size with the window (lib/entrance.ts).
+        const release = document.documentElement.classList.contains("is-loading") ? holdInWindow(el) : () => {};
         const cancel = whenReady(() => {
           document.fonts.ready.then(() => {
             if (cancelled) return;
             gsap
               .timeline()
               .from("[data-hero-word]", { y: 70, autoAlpha: 0, filter: "blur(20px)", duration: 1.6, ease: "power3.out", stagger: 0.14, clearProps: "filter,transform" }, 0.15)
-              .from("[data-hero-fade]", { autoAlpha: 0, y: 20, filter: "blur(12px)", duration: 1.2, stagger: 0.1, clearProps: "filter" }, 0.6)
-              // The street settles back while the curtain's window grows round it.
-              .to(el, { scale: 1, duration: 2.4, ease: "power3.out" }, 0);
+              .from("[data-hero-fade]", { autoAlpha: 0, y: 20, filter: "blur(12px)", duration: 1.2, stagger: 0.1, clearProps: "filter" }, 0.6);
           });
         });
 
         return () => {
           cancel();
+          release();
           delete section.dataset.step;
         };
       });

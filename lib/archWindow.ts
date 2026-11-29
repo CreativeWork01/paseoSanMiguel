@@ -14,6 +14,13 @@
 /** The window's height, in half-widths. */
 const TALL = 2.6;
 
+/** Where the loading curtain's window stands, and half its width, on a screen of this size. */
+export const curtainWindow = (width: number, height: number) => ({
+  x: width / 2,
+  y: height * 0.43,
+  half: Math.min(width * 0.2, height * 0.155),
+});
+
 export type ArchWindow = {
   state: { open: number; grow: number };
   draw: () => void;

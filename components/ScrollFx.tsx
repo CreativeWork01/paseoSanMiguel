@@ -305,7 +305,7 @@ export function ScrollFx() {
       // A photo turns a little towards the pointer, as if held in the hand; what is fixed
       // to it at another depth (the seal on the pupusas) slides across it as it turns.
       const cards = gsap.utils.toArray<HTMLElement>("[data-tilt]");
-      gsap.set(cards, { transformPerspective: 1000, transformStyle: "preserve-3d" });
+      if (cards.length) gsap.set(cards, { transformPerspective: 1000, transformStyle: "preserve-3d" });
       const untilt = cards.map((el) => {
         const turnX = gsap.quickTo(el, "rotationX", { duration: 0.9, ease: "power3.out" });
         const turnY = gsap.quickTo(el, "rotationY", { duration: 0.9, ease: "power3.out" });
@@ -329,8 +329,8 @@ export function ScrollFx() {
       return () => {
         off.forEach((remove) => remove());
         untilt.forEach((remove) => remove());
-        gsap.set(buttons, { clearProps: "transform" });
-        gsap.set(cards, { clearProps: "transform,transformStyle" });
+        if (buttons.length) gsap.set(buttons, { clearProps: "transform" });
+        if (cards.length) gsap.set(cards, { clearProps: "transform,transformStyle" });
       };
     });
   });

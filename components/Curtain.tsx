@@ -2,7 +2,8 @@
 
 import { useRef } from "react";
 import { gsap, useGSAP, onHeroProgress, READY_EVENT } from "@/lib/gsap";
-import { createArchWindow } from "@/lib/archWindow";
+import { createArchWindow, curtainWindow } from "@/lib/archWindow";
+import { reportWindowGrow } from "@/lib/entrance";
 
 /** Shortest and longest time the curtain stays down, in seconds. */
 const MIN = 1.3;
@@ -11,7 +12,8 @@ const MAX = 4.5;
 /**
  * The loading curtain: a dark wall with one arched window in it, the shape of the
  * building's windows and of the mark in the header. The window is a real opening: what is
- * seen through it is the page itself, the street the site begins on.
+ * seen through it is the page itself, the street the site begins on (held small, so the
+ * whole house stands in the window: see lib/entrance.ts).
  *
  * While the first frames of the hero sequence arrive, the window opens from its sill
  * upwards and a fine line draws itself round it, both following the number that counts
@@ -52,7 +54,7 @@ export function Curtain() {
         svg.current,
         wall.current,
         line.current,
-        (width, height) => ({ x: width / 2, y: height * 0.43, half: Math.min(width * 0.2, height * 0.155) }),
+        curtainWindow,
         () => setSill(),
       );
       setSill();
@@ -84,7 +86,20 @@ export function Curtain() {
             window.dispatchEvent(new Event(READY_EVENT));
           }, "-=0.2")
           // The window grows until you have walked through it.
-          .to(pane.state, { grow: pane.gone(), duration: 1.6, ease: "power3.inOut", onUpdate: pane.draw }, "<");
+          // (The hero's picture, held small behind the window, grows with it: lib/entrance.ts.)
+          .to(
+            pane.state,
+            {
+              grow: pane.gone(),
+              duration: 1.6,
+              ease: "power3.inOut",
+              onUpdate: () => {
+                pane.draw();
+                reportWindowGrow(pane.state.grow);
+              },
+            },
+            "<",
+          );
       };
 
       // The words stay hidden (see ".curtain [data-curtain-text]" in globals.css) until the

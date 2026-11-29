@@ -16,6 +16,10 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  async redirects() {
+    // Where the home page was tried out before it became the home page.
+    return [{ source: "/v2/auto", destination: "/", permanent: false }];
+  },
   async headers() {
     return [
       {

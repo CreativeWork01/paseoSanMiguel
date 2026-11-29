@@ -363,3 +363,33 @@ html.is-loading header {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ──────────────────────────────────────────────────────────────
+   Version two (the home page: the 3D site): the same sections in a heavier voice.
+   Headlines are set in a wide, heavy grotesque in capitals; the
+   words in italics inside them stay in the serif, lower-case, so
+   every headline is two voices. Sizes come down to make room.
+   ────────────────────────────────────────────────────────────── */
+.v2 {
+  /* The name on one line across the street, under the building rather than over it. */
+  --text-display: clamp(2.6rem, 7.1vw, 10rem);
+  --text-title: clamp(2.2rem, min(5.4vw, 11vh), 6.5rem);
+  --text-heading: clamp(1.3rem, 2vw, 2.2rem);
+  --text-lede: clamp(1rem, 1.15vw, 1.3rem);
+}
+.v2 .display {
+  font-family: var(--font-archivo), "Arial Black", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 800;
+  font-stretch: 112%;
+  letter-spacing: -0.035em;
+  line-height: 0.9;
+  text-transform: uppercase;
+}
+.v2 .display em {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-stretch: normal;
+  letter-spacing: -0.02em;
+  text-transform: none;
+}

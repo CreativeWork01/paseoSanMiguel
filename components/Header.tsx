@@ -7,8 +7,11 @@ import { ArchMark } from "@/components/ui/ArchMark";
 /**
  * Fixed header. Over the hero it is a translucent grey bar with light text; past the hero
  * it becomes a paper bar. It slides away when scrolling down and comes back when scrolling up.
+ *
+ * `darkUntil` is the id of the section that ends the dark opening of the page: the hero,
+ * unless the page says otherwise (version two's opening runs on through the pupusa's story).
  */
-export function Header() {
+export function Header({ darkUntil = "top" }: { darkUntil?: string }) {
   const [solid, setSolid] = useState(false);
   const [hidden, setHidden] = useState(false);
   const last = useRef(0);
@@ -16,7 +19,7 @@ export function Header() {
   useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY;
-      const hero = document.getElementById("top");
+      const hero = document.getElementById(darkUntil);
       // The next section melts over the end of the hero, so the header changes a little early.
       const pastHero = y > (hero ? hero.offsetTop + hero.offsetHeight - window.innerHeight * 0.3 : 0);
       setSolid(pastHero);
@@ -29,7 +32,7 @@ export function Header() {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [darkUntil]);
 
   return (
     <header
