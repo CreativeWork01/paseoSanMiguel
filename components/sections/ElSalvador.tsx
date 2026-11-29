@@ -23,7 +23,7 @@ const glossary = [
  */
 export function ElSalvador() {
   return (
-    <section id="el-salvador" className="relative overflow-hidden bg-night text-paper">
+    <section id="el-salvador" data-air="embers" className="relative overflow-hidden bg-night text-paper">
       <div className="bg-anil">
         <div className="wrap pb-[clamp(3rem,6vw,6rem)] pt-[clamp(4rem,8vw,8rem)]">
           {/* The flag, as three hairlines */}
@@ -42,7 +42,7 @@ export function ElSalvador() {
                 San Miguel is a city. <em>It is also a volcano.</em>
               </h2>
             </div>
-            <div data-reveal className="space-y-5 self-end text-[length:var(--text-lede)] text-paper/80">
+            <div data-build="right" className="space-y-5 self-end text-[length:var(--text-lede)] text-paper/80">
               <p>
                 In the east of El Salvador, the city of San Miguel sits at the foot of Chaparrastique, one of the
                 country’s most active volcanoes. The cooking on this menu comes from that country: corn masa, red beans,
@@ -67,10 +67,10 @@ export function ElSalvador() {
           </h3>
         </div>
         <dl className="border-t border-paper/25">
-          {glossary.map((entry) => (
+          {glossary.map((entry, index) => (
             <div
               key={entry.term}
-              data-reveal
+              data-build={index % 2 ? "right" : "left"}
               className="group grid gap-x-10 gap-y-2 border-b border-paper/25 py-6 transition-colors duration-500 hover:border-paper sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:items-baseline"
             >
               <dt className="display text-[clamp(1.9rem,3.2vw,3.25rem)] transition-transform duration-700 ease-[var(--ease-out)] group-hover:translate-x-3">

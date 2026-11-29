@@ -74,6 +74,7 @@ export function DuskScene() {
   return (
     <div
       ref={root}
+      data-dusk-scene
       role="img"
       aria-label="Illustration: the Chaparrastique volcano at dusk above the lights of San Miguel, with the words El Salvador in the sky."
       className="relative aspect-[4/5] w-full overflow-hidden sm:aspect-[16/10] lg:aspect-[2/1]"
@@ -189,6 +190,8 @@ export function DuskScene() {
             <path d="M914 262c40 86 106 172 214 262" />
           </g>
           <path fill="#f6c79c" opacity="0.5" d="M828 270c14-17 22-22 36-22h44c14 0 22 5 36 22-36-8-80-8-116 0Z" />
+          {/* The mouth of the crater: the sparks in the air start here (see Atmosphere). */}
+          <rect data-crater x="868" y="246" width="36" height="4" fill="none" />
         </g>
 
         <ellipse data-dusk="mist" cx="800" cy="668" rx="760" ry="36" fill="#f6cfaa" opacity="0.42" filter="url(#dusk-blur-lg)" />

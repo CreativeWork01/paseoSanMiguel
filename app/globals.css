@@ -145,16 +145,20 @@
 }
 
 /* ── Loading curtain: only shown when JS is running (class set by the inline script in
-      the layout). If the app never starts, it fades by itself after 6 seconds. ── */
+      the layout). If the app never starts, it fades by itself after 9 seconds. ── */
 .curtain {
   display: none;
 }
 html.is-loading .curtain {
   display: flex;
-  animation: curtain-failsafe 0.6s 6s forwards;
+  animation: curtain-failsafe 0.6s 9s forwards;
 }
 html.is-loading body {
   overflow: hidden;
+}
+/* The header stays out of the curtain's window; it fades in once the curtain has gone. */
+html.is-loading header {
+  opacity: 0;
 }
 /* Its words wait for the display font (Curtain.tsx switches them on). */
 .curtain [data-curtain-text] {
@@ -195,6 +199,117 @@ html.is-loading body {
   transform: scaleX(1);
 }
 
+/* ── The walk through the dining room: which of the three parts is current. ── */
+.walk-steps li {
+  opacity: 0.4;
+  transition: opacity 0.5s;
+}
+[data-step="0"] .walk-steps li:nth-child(1),
+[data-step="1"] .walk-steps li:nth-child(2),
+[data-step="2"] .walk-steps li:nth-child(3) {
+  opacity: 1;
+}
+
+/* Type drawn in outline, in the current text colour. */
+.outline-type {
+  -webkit-text-stroke: 1px currentColor;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ── The terracotta floor of the house: square tiles with dark joints, laid flat in space
+      under the photographs of the building (see House.tsx). ── */
+.tiles {
+  background-color: #6b3220;
+  background-image:
+    linear-gradient(rgb(22 11 8 / 0.7) 4px, transparent 4px),
+    linear-gradient(90deg, rgb(22 11 8 / 0.7) 4px, transparent 4px),
+    linear-gradient(135deg, rgb(214 122 72 / 0.42), rgb(150 48 31 / 0.2));
+  background-size:
+    110px 110px,
+    110px 110px,
+    100% 100%;
+}
+
+/* ── A hairline along the top of a block that draws itself from the left (ScrollFx,
+      data-rule). Without script it is simply there. ── */
+.rule {
+  position: relative;
+}
+.rule::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.16;
+  transform: scaleX(var(--rule, 1));
+  transform-origin: left;
+}
+
+/* ── Pill buttons: on hover the other colour rises through them like a blind going up. ── */
+.btn {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition:
+    color 0.5s var(--ease-out),
+    border-color 0.5s var(--ease-out);
+}
+.btn::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background: var(--btn-fill, var(--ink));
+  transform: translateY(102%);
+  transition:
+    transform 0.6s var(--ease-out),
+    border-radius 0.6s var(--ease-out);
+}
+.btn:hover,
+.btn:focus-visible {
+  color: var(--btn-ink, var(--paper));
+}
+.btn:hover::before,
+.btn:focus-visible::before {
+  transform: translateY(0);
+  border-radius: 0;
+}
+
+/* ── How far down the page we are: a line across the very top of the screen. ── */
+.page-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 60;
+  height: 2px;
+  background: var(--clay);
+  transform: scaleX(0);
+  transform-origin: left;
+  pointer-events: none;
+}
+
+/* ── Menu rows lean towards the pointer. ── */
+@media (hover: hover) {
+  .menu-row h4,
+  .menu-row .menu-leader {
+    transition:
+      transform 0.6s var(--ease-out),
+      color 0.4s,
+      background-color 0.4s;
+  }
+  .menu-row:hover h4 {
+    transform: translateX(0.6rem);
+    color: var(--brick);
+  }
+  .menu-row:hover .menu-leader {
+    background-color: var(--brick);
+  }
+}
+
 /* ── Footer: on screens tall enough to show all of it, it is pinned to the bottom of the
       screen, under the page, and the page lifts off it at the end (see ScrollFx). ── */
 @media (min-width: 1024px) and (min-height: 760px) and (prefers-reduced-motion: no-preference) {
@@ -204,14 +319,8 @@ html.is-loading body {
   }
 }
 
-/* ── Marquee ── */
-@keyframes marquee {
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
+/* ── Marquee: moved by script, at a speed that follows the scroll (see Marquee.tsx). ── */
 .marquee-track {
-  animation: marquee var(--marquee-duration, 40s) linear infinite;
   will-change: transform;
 }
 
@@ -239,9 +348,11 @@ html.is-loading body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .marquee-track,
   .cue-line {
     animation: none;
+  }
+  .page-progress {
+    display: none;
   }
   html {
     scroll-behavior: auto;

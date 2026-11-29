@@ -9,12 +9,12 @@ const countOf = (index: number) =>
 
 function Row({ item }: { item: MenuItem }) {
   return (
-    <li data-menu-row className="border-b border-ink/12 py-5">
+    <li data-menu-row className="menu-row border-b border-ink/12 py-5">
       <div className="flex items-baseline gap-4">
         <h4 className="font-display text-[clamp(1.4rem,1.9vw,1.75rem)] leading-tight">{item.name}</h4>
         {item.price && (
           <>
-            <span aria-hidden="true" className="mb-1 h-px min-w-6 flex-1 self-end bg-ink/15" />
+            <span aria-hidden="true" className="menu-leader mb-1 h-px min-w-6 flex-1 self-end bg-ink/15" />
             <span className="shrink-0 text-[0.9375rem] font-medium tabular-nums">{item.price}</span>
           </>
         )}
@@ -41,18 +41,32 @@ export function Menu() {
       const mm = gsap.matchMedia();
       mm.add(MQ.motion, () => {
         const rows = gsap.utils.toArray<HTMLElement>(`[data-menu-panel="${active}"] [data-menu-row]`);
-        // Rows come into focus one after another. Start and end are both spelled out,
-        // because the rows of a section left earlier were faded out (see `select`).
+        const panel = root.current?.querySelector<HTMLElement>(`[data-menu-panel="${active}"]`);
+        const middle = panel ? panel.getBoundingClientRect().left + panel.offsetWidth / 2 : 0;
+        // Which side a row is laid in from: the left column from the left, the right from the right.
+        const side = (el: HTMLElement) => (el.getBoundingClientRect().left + 8 < middle ? -1 : 1);
+        // The list is laid like a floor: each row swings in from its own side and lies flat.
+        // Start and end are both spelled out, because the rows of a section left earlier
+        // were faded out (see `select`).
         const tween = gsap.fromTo(
           rows,
-          { y: 22, autoAlpha: 0, filter: "blur(12px)" },
           {
-            y: 0,
+            x: (_index: number, el: HTMLElement) => side(el) * 90,
+            rotationY: (_index: number, el: HTMLElement) => side(el) * 48,
+            z: -160,
+            transformPerspective: 900,
+            transformOrigin: (_index: number, el: HTMLElement) => (side(el) < 0 ? "0% 50%" : "100% 50%"),
+            autoAlpha: 0,
+          },
+          {
+            x: 0,
+            rotationY: 0,
+            z: 0,
             autoAlpha: 1,
-            filter: "blur(0px)",
-            duration: 0.9,
-            stagger: 0.035,
-            clearProps: "filter",
+            duration: 1.1,
+            ease: "expo.out",
+            stagger: 0.04,
+            clearProps: "transform",
             // On arrival the rows wait for the section to scroll into view; after a tab is
             // chosen they play straight away.
             scrollTrigger: picked.current ? undefined : { trigger: rows[0], start: "top 88%" },
@@ -78,11 +92,11 @@ export function Menu() {
       if (top && top.getBoundingClientRect().top < 0) top.scrollIntoView({ block: "start" });
     };
 
-    // The section on screen goes out of focus first; the new one then comes into it.
+    // The section on screen is lifted away first; the new one is then laid in its place.
     const rows = root.current?.querySelectorAll(`[data-menu-panel="${active}"] [data-menu-row]`);
     if (!rows?.length || window.matchMedia(MQ.reduced).matches) return show();
     leaving.current = true;
-    gsap.to(rows, { autoAlpha: 0, filter: "blur(10px)", duration: 0.28, ease: "power1.in", overwrite: true, onComplete: show });
+    gsap.to(rows, { autoAlpha: 0, y: -14, duration: 0.28, ease: "power1.in", stagger: 0.006, overwrite: true, onComplete: show });
   };
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
@@ -95,19 +109,19 @@ export function Menu() {
   };
 
   return (
-    <section ref={root} id="menu" className="bg-sand">
+    <section ref={root} id="menu" data-air="dust" className="bg-sand">
       {/* Extra room at the bottom: the next section's arch rises over it. */}
       <div data-recede className="wrap pb-[clamp(9rem,21vw,24rem)] pt-[clamp(6rem,12vw,12rem)]">
         <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-6">
           <div>
             <p data-reveal className="label mb-6 text-brick">
-              La carta
+              Food &amp; drinks
             </p>
             <h2 data-split className="display text-[length:var(--text-title)]">
               The menu
             </h2>
           </div>
-          <p data-reveal className="max-w-[26rem] text-[length:var(--text-lede)] text-ink/75">
+          <p data-build="right" className="max-w-[26rem] text-[length:var(--text-lede)] text-ink/75">
             Dish names as they are written in the house. Breakfast, seafood, soups and sixteen pupusas, with something
             cold or hot to drink.
           </p>

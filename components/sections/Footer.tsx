@@ -15,7 +15,7 @@ export function Footer() {
           <div className="lg:col-span-2">
             <ArchMark className="h-10 w-auto" />
             <p className="mt-6 max-w-[22ch] font-display text-[length:var(--text-heading)] font-light leading-[1.1]">
-              Platillos auténticos salvadoreños. <em>Gracias por su preferencia.</em>
+              Authentic Salvadoran cooking. <em>Thank you for choosing us.</em>
             </p>
           </div>
 

@@ -38,7 +38,7 @@ const BOOT = `(function(){
 var d=document.documentElement;d.classList.add("js");
 try{
 if("scrollRestoration" in history&&location.hash.length<2){history.scrollRestoration="manual"}
-if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&location.hash.length<2){d.classList.add("is-loading");setTimeout(function(){d.classList.remove("is-loading")},8000)}
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&location.hash.length<2){d.classList.add("is-loading");setTimeout(function(){d.classList.remove("is-loading")},10000)}
 }catch(e){}
 })();`.replace(/\n/g, "");
 

@@ -3,7 +3,7 @@
 //   npm run frames -- inside  → only that one ("hero" or "inside")
 //   npm run frames -- --probe → only prints what ffmpeg sees in the videos
 //
-//   hero    Building_*.mp4 (16:9)  street → door → counter     public/frames/{large,desktop,mobile}
+//   hero    Exterior_*.mp4 (16:9)  street → door → dining room public/frames/{large,desktop,mobile}
 //   inside  hf_*.mp4 (9:16)        a walk through the room     public/frames/{inside,inside-small}
 //
 // Frames are not taken at even intervals. The camera moves slowly in places and swings
@@ -24,7 +24,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const JOBS = [
   {
     key: "hero",
-    source: /^Building_.*\.mp4$/i,
+    source: /^Exterior_.*\.mp4$/i,
     manifest: "frames.generated.json",
     /** Also makes the picture shown when the site is shared. */
     share: true,
@@ -124,7 +124,10 @@ for (const job of JOBS) {
   };
 
   // ── 3. Write each set ──
-  const manifest = { aspect: width / height, sets: {} };
+  // `version` goes on the end of every frame's address. Browsers keep frames for a month
+  // (see next.config.ts); a new video keeps the same file names, so without this a returning
+  // visitor would be shown the old one.
+  const manifest = { aspect: width / height, version: Date.now().toString(36), sets: {} };
   for (const set of job.sets(width, height)) {
     const out = path.join(root, "public", "frames", set.name);
     rmSync(out, { recursive: true, force: true });

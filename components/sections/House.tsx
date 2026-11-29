@@ -90,6 +90,7 @@ export function House() {
         const row = track.current!;
         const figures = gsap.utils.toArray<HTMLElement>("[data-house-figure]");
         const bar = section.querySelector<HTMLElement>("[data-house-bar]");
+        const tiles = section.querySelector<HTMLElement>("[data-house-tiles]");
 
         const vh = () => window.innerHeight;
         /** How far the row has to travel sideways. */
@@ -137,17 +138,25 @@ export function House() {
             filter: c > 0 ? `blur(${(16 * c).toFixed(2)}px)` : "none",
           });
           if (bar) gsap.set(bar, { scaleX: d ? clamp01(x / d) : 0 });
+          // The floor goes by underfoot at the pace of the photographs.
+          if (tiles) tiles.style.backgroundPositionX = `${(lead - x).toFixed(1)}px`;
 
-          // Each arch arrives soft and small from the right and is sharp by the time it is
-          // in view; the photo drifts a little inside it as it crosses the screen.
+          // The arches stand along a curved wall: each one arrives soft and turned away on
+          // the right, faces you squarely as it passes the middle of the screen, and turns
+          // away again as it leaves on the left. The photo drifts a little inside it.
           const vw = window.innerWidth;
           for (const figure of figures) {
             const box = figure.getBoundingClientRect();
             const focus = clamp01((1.02 - box.left / vw) / 0.4);
+            /** −1 at the left edge of the screen, 0 in the middle, 1 at the right edge. */
+            const across = Math.max(-1.5, Math.min(1.5, (box.left + box.width / 2 - vw / 2) / (vw / 2)));
             gsap.set(figure.firstElementChild, {
               scale: 0.9 + 0.1 * focus,
               opacity: 0.35 + 0.65 * focus,
               filter: focus < 1 ? `blur(${(16 * (1 - focus)).toFixed(2)}px)` : "none",
+              rotationY: across * -30,
+              z: -Math.abs(across) * 150,
+              transformPerspective: 1300,
             });
             const crossed = clamp01((vw - box.left) / (vw + box.width));
             gsap.set(figure.querySelector("[data-house-photo]"), { xPercent: -6 + 12 * crossed });
@@ -169,6 +178,7 @@ export function House() {
           const touched = [row, frame, bar, ...figures.map((figure) => figure.firstElementChild)];
           gsap.set(touched.filter(Boolean), { clearProps: "all" });
           gsap.set("[data-house-photo]", { clearProps: "all" });
+          if (tiles) tiles.style.backgroundPositionX = "";
         };
       });
     },
@@ -176,7 +186,7 @@ export function House() {
   );
 
   return (
-    <section ref={root} id="gallery" className="relative bg-ember text-paper">
+    <section ref={root} id="gallery" data-air="embers" className="relative bg-ember text-paper">
       {/* The brickwork fades out towards both edges, so the seams with its neighbours are clean. */}
       <div className="pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_bottom,transparent,#000_18%,#000_82%,transparent)]">
         <div className="bricks absolute inset-0 text-paper opacity-[0.045]" />
@@ -191,7 +201,7 @@ export function House() {
           className="no-scrollbar flex w-full snap-x snap-mandatory scroll-px-[var(--gutter)] items-start gap-[clamp(1.5rem,5vw,6rem)] overflow-x-auto px-[var(--gutter)] will-change-transform lg:w-max lg:snap-none lg:items-center lg:overflow-visible"
         >
           <div className="w-[min(82vw,34rem)] shrink-0 snap-start self-center lg:mr-[4vw] lg:w-[clamp(30rem,34vw,50rem)]">
-            <p className="label mb-6 text-clay">La casa</p>
+            <p className="label mb-6 text-clay">The building</p>
             <h2 className="display text-[length:var(--text-title)]">
               The house <em>on the corner.</em>
             </h2>
@@ -214,7 +224,7 @@ export function House() {
                       sizes="(min-width: 1024px) 32rem, 80vw"
                       placeholder="blur"
                       blurDataURL={image.blurDataURL}
-                      className="object-cover"
+                      className="object-cover transition-transform duration-[1400ms] ease-[var(--ease-out)] hover:scale-[1.06]"
                       style={{ objectPosition: photo.position }}
                     />
                   </div>
@@ -234,6 +244,14 @@ export function House() {
               Come as you are. <em>Stay for the second pupusa.</em>
             </p>
           </div>
+        </div>
+
+        {/* The terracotta floor of the house, running off into the dark (wide screens with motion). */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 hidden h-[36%] [mask-image:linear-gradient(to_top,#000_6%,transparent_50%)] [perspective:640px] motion-reduce:!hidden lg:block"
+        >
+          <div data-house-tiles className="tiles absolute -inset-x-1/2 bottom-0 h-[260%] origin-bottom [transform:rotateX(77deg)]" />
         </div>
 
         <div className="wrap absolute inset-x-0 bottom-10 hidden lg:block">

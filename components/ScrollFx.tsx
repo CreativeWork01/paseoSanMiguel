@@ -3,15 +3,21 @@
 import { gsap, ScrollTrigger, SplitText, useGSAP, MQ } from "@/lib/gsap";
 
 /**
- * The scroll effects shared by every section, switched on with data attributes. Things do
- * not slide in here: they come into focus, like a lens finding them.
+ * The scroll effects shared by every section, switched on with data attributes.
  *
- *   data-split            a heading whose lines come into focus one after another
+ *   data-split            a heading whose words fly in from every side and lock together
+ *   data-build="left"     a block fitted in place like a panel, swinging in from that side
+ *   data-tilt             a photo that turns towards the pointer (mouse only)
  *   data-words            a paragraph whose words sharpen one by one as it is scrolled through
  *   data-reveal           comes into focus when it scrolls into view (data-delay="0.2" to stagger)
- *   data-focus            a picture that starts soft and a little large, then settles sharp
+ *   data-focus            a picture uncovered from the bottom up, like a blind, settling as it goes
  *   data-parallax="12"    drifts by ±12% of its height while it crosses the screen
+ *   data-drift="80"       rides 80px higher than the page around it while it crosses the screen
+ *   data-grow             a picture that is small when it appears and full size at mid-screen
+ *   data-spin             turns once as it crosses the screen (the round badge)
+ *   data-rule             a hairline along the top (class "rule") that draws itself from the left
  *   data-count="16"       a number that counts up from zero when it scrolls into view
+ *   data-magnetic         a button that leans towards the pointer (mouse only)
  *   data-recede           the end of a section stepping back as the next one arrives
  *   data-rise-dome        the arch on top of a section that rises over the one before (see Rise)
  *
@@ -26,6 +32,13 @@ export function ScrollFx() {
     mm.add(MQ.motion, () => {
       const all = <T extends Element>(selector: string) => gsap.utils.toArray<T>(selector);
 
+      // How far down the page we are.
+      gsap.to(".page-progress", {
+        scaleX: 1,
+        ease: "none",
+        scrollTrigger: { start: 0, end: "max", scrub: 0.3 },
+      });
+
       all<HTMLElement>("[data-reveal]").forEach((el) => {
         gsap.from(el, {
           y: 28,
@@ -38,16 +51,54 @@ export function ScrollFx() {
         });
       });
 
-      all<HTMLElement>("[data-focus]").forEach((el) => {
-        gsap.from(el, {
-          autoAlpha: 0,
-          scale: 0.93,
-          filter: "blur(26px)",
-          duration: 1.8,
-          ease: "power2.out",
-          clearProps: "filter",
-          scrollTrigger: { trigger: el, start: "top 85%" },
+      // A block is set in place like a panel being fitted: it swings in from one side, from
+      // further back, and lies flat. `data-build` says which side: left, right, up or down.
+      const hinges: Record<string, gsap.TweenVars> = {
+        left: { x: -160, rotationY: 46, transformOrigin: "0% 50%" },
+        right: { x: 160, rotationY: -46, transformOrigin: "100% 50%" },
+        up: { y: 130, rotationX: -50, transformOrigin: "50% 100%" },
+        down: { y: -130, rotationX: 50, transformOrigin: "50% 0%" },
+      };
+      all<HTMLElement>("[data-build]").forEach((el) => {
+        // Hidden where it stands until its turn (not moved yet: a block waiting far below
+        // its place would be measured there, and neighbours in a row would start apart).
+        gsap.set(el, { autoAlpha: 0 });
+        ScrollTrigger.create({
+          trigger: el,
+          start: "top 94%",
+          once: true,
+          onEnter: () => {
+            gsap.fromTo(
+              el,
+              { ...(hinges[el.dataset.build ?? ""] ?? hinges.up), z: -280, transformPerspective: 1000, autoAlpha: 0 },
+              {
+                x: 0,
+                y: 0,
+                z: 0,
+                rotationX: 0,
+                rotationY: 0,
+                autoAlpha: 1,
+                duration: 1.5,
+                ease: "expo.out",
+                delay: Number(el.dataset.delay ?? 0),
+                clearProps: "transform",
+              },
+            );
+          },
         });
+      });
+
+      // A picture is uncovered from the bottom up while it settles back from too close.
+      all<HTMLElement>("[data-focus]").forEach((el) => {
+        const picture = el.querySelector("img");
+        const timeline = gsap.timeline({ scrollTrigger: { trigger: el, start: "top 86%" } });
+        timeline.fromTo(
+          el,
+          { clipPath: "inset(100% 0% 0% 0%)" },
+          { clipPath: "inset(0% 0% 0% 0%)", duration: 1.5, ease: "power4.inOut", clearProps: "clipPath" },
+          0,
+        );
+        if (picture) timeline.fromTo(picture, { scale: 1.4 }, { scale: 1, duration: 2.2, ease: "power3.out" }, 0);
       });
 
       all<HTMLElement>("[data-parallax]").forEach((el) => {
@@ -59,6 +110,50 @@ export function ScrollFx() {
             yPercent: amount,
             ease: "none",
             scrollTrigger: { trigger: el.parentElement, start: "top bottom", end: "bottom top", scrub: true },
+          },
+        );
+      });
+
+      all<HTMLElement>("[data-drift]").forEach((el) => {
+        const amount = Number(el.dataset.drift) || 60;
+        gsap.fromTo(
+          el,
+          { y: amount },
+          { y: -amount, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: 0.6 } },
+        );
+      });
+
+      all<HTMLElement>("[data-grow]").forEach((el) => {
+        gsap.fromTo(
+          el,
+          { scale: 0.8 },
+          {
+            scale: 1,
+            ease: "none",
+            transformOrigin: "50% 100%",
+            scrollTrigger: { trigger: el, start: "top bottom", end: "center 55%", scrub: 0.5 },
+          },
+        );
+      });
+
+      all<HTMLElement>("[data-spin]").forEach((el) => {
+        gsap.fromTo(
+          el,
+          { rotate: -120 },
+          { rotate: 240, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: 0.8 } },
+        );
+      });
+
+      all<HTMLElement>("[data-rule]").forEach((el) => {
+        gsap.fromTo(
+          el,
+          { "--rule": 0 },
+          {
+            "--rule": 1,
+            duration: 1.6,
+            ease: "power3.inOut",
+            delay: Number(el.dataset.delay ?? 0),
+            scrollTrigger: { trigger: el, start: "top 92%" },
           },
         );
       });
@@ -131,23 +226,30 @@ export function ScrollFx() {
       document.fonts.ready.then(() => {
         if (cancelled) return;
 
-        splits = all<HTMLElement>("[data-split]").map((el) =>
-          SplitText.create(el, {
-            type: "lines",
+        // A heading is put together in front of you: its words come from every side and from
+        // different depths, turning as they fly, and lock into the line one after another.
+        const spread = gsap.utils.random;
+        splits = all<HTMLElement>("[data-split]").map((el) => {
+          gsap.set(el, { perspective: 900 });
+          return SplitText.create(el, {
+            type: "words",
             autoSplit: true,
             onSplit: (self) =>
-              gsap.from(self.lines, {
-                y: 44,
+              gsap.from(self.words, {
+                x: (index: number) => (index % 2 ? 1 : -1) * spread(120, 420),
+                y: () => spread(-220, 220),
+                z: () => spread(-700, 260),
+                rotationX: () => spread(-90, 90),
+                rotationY: () => spread(-110, 110),
+                rotation: () => spread(-18, 18),
                 autoAlpha: 0,
-                filter: "blur(18px)",
-                duration: 1.5,
-                ease: "power3.out",
-                stagger: 0.14,
-                clearProps: "filter",
-                scrollTrigger: { trigger: el, start: "top 88%" },
+                duration: 1.6,
+                ease: "expo.out",
+                stagger: 0.075,
+                scrollTrigger: { trigger: el, start: "top 86%" },
               }),
-          }),
-        );
+          });
+        });
 
         splits.push(
           ...all<HTMLElement>("[data-words]").map((el) =>
@@ -178,7 +280,60 @@ export function ScrollFx() {
         splits.forEach((split) => split.revert());
       };
     });
+
+    // Buttons lean towards the pointer and spring back when it leaves.
+    mm.add(`(hover: hover) and (pointer: fine) and ${MQ.motion}`, () => {
+      const buttons = gsap.utils.toArray<HTMLElement>("[data-magnetic]");
+      const off = buttons.map((el) => {
+        const x = gsap.quickTo(el, "x", { duration: 0.6, ease: "power3.out" });
+        const y = gsap.quickTo(el, "y", { duration: 0.6, ease: "power3.out" });
+        const move = (event: PointerEvent) => {
+          const box = el.getBoundingClientRect();
+          x((event.clientX - box.left - box.width / 2) * 0.28);
+          y((event.clientY - box.top - box.height / 2) * 0.4);
+        };
+        const leave = () => {
+          gsap.to(el, { x: 0, y: 0, duration: 1, ease: "elastic.out(1, 0.45)", overwrite: true });
+        };
+        el.addEventListener("pointermove", move);
+        el.addEventListener("pointerleave", leave);
+        return () => {
+          el.removeEventListener("pointermove", move);
+          el.removeEventListener("pointerleave", leave);
+        };
+      });
+      // A photo turns a little towards the pointer, as if held in the hand; what is fixed
+      // to it at another depth (the seal on the pupusas) slides across it as it turns.
+      const cards = gsap.utils.toArray<HTMLElement>("[data-tilt]");
+      gsap.set(cards, { transformPerspective: 1000, transformStyle: "preserve-3d" });
+      const untilt = cards.map((el) => {
+        const turnX = gsap.quickTo(el, "rotationX", { duration: 0.9, ease: "power3.out" });
+        const turnY = gsap.quickTo(el, "rotationY", { duration: 0.9, ease: "power3.out" });
+        const move = (event: PointerEvent) => {
+          const box = el.getBoundingClientRect();
+          turnY(((event.clientX - box.left) / box.width - 0.5) * 16);
+          turnX((0.5 - (event.clientY - box.top) / box.height) * 12);
+        };
+        const leave = () => {
+          turnX(0);
+          turnY(0);
+        };
+        el.addEventListener("pointermove", move);
+        el.addEventListener("pointerleave", leave);
+        return () => {
+          el.removeEventListener("pointermove", move);
+          el.removeEventListener("pointerleave", leave);
+        };
+      });
+
+      return () => {
+        off.forEach((remove) => remove());
+        untilt.forEach((remove) => remove());
+        gsap.set(buttons, { clearProps: "transform" });
+        gsap.set(cards, { clearProps: "transform,transformStyle" });
+      };
+    });
   });
 
-  return null;
+  return <div aria-hidden="true" className="page-progress" />;
 }

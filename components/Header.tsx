@@ -33,7 +33,7 @@ export function Header() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-[transform,background-color,color,border-color] duration-700 ease-[var(--ease-out)] ${
+      className={`fixed inset-x-0 top-0 z-50 transition-[transform,background-color,color,border-color,opacity] duration-700 ease-[var(--ease-out)] ${
         solid
           ? "border-b border-ink/10 bg-paper/90 text-ink backdrop-blur-md"
           : // Over the video: a smoked-glass bar, so the links read against sky and brick alike.
@@ -64,8 +64,9 @@ export function Header() {
           </a>
           <a
             href={business.phone.href}
-            className={`rounded-full border px-5 py-2.5 transition-colors duration-500 ${
-              solid ? "border-ink/25 hover:bg-ink hover:text-paper" : "border-paper/50 hover:bg-paper hover:text-ink"
+            data-magnetic
+            className={`btn rounded-full border px-5 py-2.5 ${
+              solid ? "border-ink/25" : "border-paper/50 [--btn-fill:var(--paper)] [--btn-ink:var(--ink)]"
             }`}
           >
             <span className="sm:hidden">Call</span>

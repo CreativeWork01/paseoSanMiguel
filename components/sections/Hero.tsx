@@ -28,7 +28,7 @@ function pickSet(): FrameSet {
 }
 
 const frameUrl = (set: FrameSet, index: number) =>
-  `/frames/${set.name}/${String(index + 1).padStart(4, "0")}.webp`;
+  `/frames/${set.name}/${String(index + 1).padStart(4, "0")}.webp?v=${frames.version}`;
 
 /**
  * The opening: the camera walks from across the street, through the door, to the counter.
@@ -69,10 +69,11 @@ export function Hero() {
           const index = set.times.findIndex((time) => time >= moment);
           return (index < 0 ? set.count - 1 : index) / (set.count - 1);
         };
-        const doorIn = at(0.31);
-        const doorOut = Math.max(at(0.47), doorIn + 0.14);
+        // In the video: the street until 0.25, the door from 0.29 to 0.45, the counter from 0.6.
+        const doorIn = at(0.29);
+        const doorOut = Math.max(at(0.44), doorIn + 0.14);
         // The last caption needs room to be read before the section ends.
-        const tableIn = Math.min(Math.max(at(0.63), doorOut + 0.1), 0.74);
+        const counterIn = Math.min(Math.max(at(0.6), doorOut + 0.1), 0.74);
 
         // ── One timeline for the whole walk, tied to the scroll position ──
         const walk = gsap.timeline({
@@ -83,7 +84,7 @@ export function Hero() {
             end: "bottom bottom",
             scrub: 0.7,
             onUpdate: (self) => {
-              const step = self.progress < doorIn - 0.02 ? 0 : self.progress < tableIn - 0.04 ? 1 : 2;
+              const step = self.progress < doorIn - 0.02 ? 0 : self.progress < counterIn - 0.04 ? 1 : 2;
               section.dataset.step = String(step);
             },
           },
@@ -103,13 +104,13 @@ export function Hero() {
             doorIn,
           )
           .to("[data-hero-b]", { autoAlpha: 0, scale: 0.95, filter: "blur(20px)", duration: 0.08 }, doorOut)
-          // 3 · The table: the room dims a little so the words read.
-          .fromTo("[data-hero-shade]", { opacity: 0 }, { opacity: 1, duration: 0.12 }, tableIn - 0.05)
+          // 3 · The counter: the room dims a little so the words read.
+          .fromTo("[data-hero-shade]", { opacity: 0 }, { opacity: 1, duration: 0.12 }, counterIn - 0.05)
           .fromTo(
             "[data-hero-c]",
             { autoAlpha: 0, scale: 1.08, filter: "blur(20px)" },
             { autoAlpha: 1, scale: 1, filter: "blur(0px)", duration: 0.1 },
-            tableIn,
+            counterIn,
           );
 
         // Leaving: the room goes soft and drifts closer, but only once the walk is over and
@@ -126,6 +127,9 @@ export function Hero() {
         // title is not re-split into lines by script: that changed how it wrapped while the
         // animation ran, and it jumped back when the animation ended.)
         gsap.set("[data-hero-a]", { autoAlpha: 1 });
+        // Seen through the window of the loading curtain the street is a little too close;
+        // it settles back as the window opens (below).
+        gsap.set(el, { scale: 1.16 });
         const cancel = whenReady(() => {
           document.fonts.ready.then(() => {
             if (cancelled) return;
@@ -133,8 +137,8 @@ export function Hero() {
               .timeline()
               .from("[data-hero-word]", { y: 70, autoAlpha: 0, filter: "blur(20px)", duration: 1.6, ease: "power3.out", stagger: 0.14, clearProps: "filter,transform" }, 0.15)
               .from("[data-hero-fade]", { autoAlpha: 0, y: 20, filter: "blur(12px)", duration: 1.2, stagger: 0.1, clearProps: "filter" }, 0.6)
-              // The street starts out of focus and a touch too close, then the lens finds it.
-              .from(el, { scale: 1.14, filter: "blur(24px)", duration: 2.4, ease: "power3.out", clearProps: "filter" }, 0);
+              // The street settles back while the curtain's window grows round it.
+              .to(el, { scale: 1, duration: 2.4, ease: "power3.out" }, 0);
           });
         });
 
@@ -157,7 +161,8 @@ export function Hero() {
       ref={root}
       id="top"
       data-step="0"
-      aria-label={`${business.name}: a walk from the street to the table`}
+      data-air="none"
+      aria-label={`${business.name}: a walk from the street to the counter`}
       className="relative h-[460lvh] bg-ember text-paper motion-reduce:h-auto"
     >
       <div
@@ -168,7 +173,7 @@ export function Hero() {
           <canvas ref={canvas} aria-hidden="true" className="absolute inset-0 h-full w-full" />
         </div>
 
-        {/* Shade: always a little at the top (header) and bottom (headline); more at the table. */}
+        {/* Shade: always a little at the top (header) and bottom (headline); more at the counter. */}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-ink/50 via-transparent to-ink/75" />
         <div data-hero-shade className="pointer-events-none absolute inset-0 bg-ink/55 opacity-0" />
 
@@ -216,7 +221,7 @@ export function Hero() {
             </p>
           </div>
 
-          {/* 3 · The table */}
+          {/* 3 · The counter */}
           <div
             data-hero-c
             className="wrap invisible absolute inset-0 flex flex-col items-center justify-center text-center motion-reduce:hidden"
@@ -225,12 +230,13 @@ export function Hero() {
               {business.hours.days} · {business.hours.label}
             </p>
             <p className="display max-w-[14ch] text-[length:var(--text-title)]">
-              Pull up a chair. <em className="font-light">Pupusas are on the griddle.</em>
+              Come on in. <em className="font-light">Pupusas are on the griddle.</em>
             </p>
             <div className="mt-10 flex flex-wrap justify-center gap-3">
               <a
                 href="#menu"
-                className="label rounded-full bg-paper px-7 py-4 text-ink transition-colors duration-500 hover:bg-clay hover:text-ink"
+                data-magnetic
+                className="btn label rounded-full bg-paper px-7 py-4 text-ink [--btn-fill:var(--clay)] [--btn-ink:var(--ink)]"
               >
                 See the menu
               </a>
@@ -238,7 +244,8 @@ export function Hero() {
                 href={business.directions}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="label rounded-full border border-paper/60 px-7 py-4 transition-colors duration-500 hover:bg-paper hover:text-ink"
+                data-magnetic
+                className="btn label rounded-full border border-paper/60 px-7 py-4 [--btn-fill:var(--paper)] [--btn-ink:var(--ink)]"
               >
                 Get directions
               </a>
@@ -252,7 +259,7 @@ export function Hero() {
           >
             <li>01 · The street</li>
             <li>02 · The door</li>
-            <li>03 · The table</li>
+            <li>03 · The counter</li>
           </ol>
         </div>
       </div>
