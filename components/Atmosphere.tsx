@@ -90,18 +90,6 @@ export function Atmosphere() {
         }),
       );
 
-      // The footer lies under the page and is uncovered as the page ends: embers again there.
-      zones.push(
-        ScrollTrigger.create({
-          trigger: "main",
-          start: "bottom 55%",
-          end: "max",
-          onToggle: (self) => {
-            if (self.isActive) setAir("embers");
-          },
-        }),
-      );
-
       // ── The volcano: sparks leave the crater once the evening has begun. ──
       const crater = document.querySelector<SVGElement>("[data-crater]");
       const scene = crater?.closest<HTMLElement>("[data-dusk-scene]") ?? null;

@@ -15,7 +15,7 @@ import { curtainWindow } from "@/lib/archWindow";
 
 /** Where the building stands in the opening frame, as fractions of the whole 16:9 frame. */
 const BUILDING = { u: 0.48, v: 0.61 };
-/** Upright screens are given the middle strip of the frame only: this much of its width. */
+/** Upright screens are given the middle strip of the frame only (see scripts/encode-video.mjs): this much of its width. */
 const STRIP = (0.62 * 9) / 16;
 
 const followers = new Set<(grow: number) => void>();

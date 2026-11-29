@@ -1,7 +1,7 @@
 /**
  * A video turned into an image sequence (see scripts/extract-frames.mjs) and drawn on a
  * canvas, one frame per position, so it can be tied to the scroll: forwards scrolling
- * down, backwards scrolling up. The hero and the walk through the dining room share this.
+ * down, backwards scrolling up. The walk through the dining room is played this way.
  */
 
 export type Sequence = {
@@ -43,9 +43,6 @@ function loadOrder(count: number) {
   }
   return order;
 }
-
-/** How many frames make the first, coarse pass (every 8th). */
-export const firstPass = (count: number) => Math.ceil(count / 8);
 
 /** Draws an image over the whole canvas (like object-fit: cover). */
 function cover(ctx: CanvasRenderingContext2D, image: HTMLImageElement) {

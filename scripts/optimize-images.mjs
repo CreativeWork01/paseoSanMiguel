@@ -13,13 +13,10 @@ const PHOTOS = {
   facade: img("00.07.20 (1)"),
   door: img("00.07.20 (2)"),
   aisle: img("00.07.20 (4)"),
-  booths: img("00.07.20 (6)"),
   counter: img("00.07.20 (7)"),
   patio: img("00.07.19 (3)"),
   sign: img("00.07.19 (1)"),
-  corner: img("00.07.18 (1)"),
   street: img("00.07.17 (1)"),
-  pupusas: path.join(root, "IMG", "Menu", "WhatsApp Image 2026-11-26 at 00.08.35 (5).jpeg"),
 };
 
 const out = path.join(root, "public", "images");

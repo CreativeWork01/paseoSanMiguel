@@ -36,10 +36,11 @@
   --font-display: var(--font-cormorant), "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   --font-sans: var(--font-manrope), "Avenir Next", "Segoe UI", system-ui, sans-serif;
 
-  --text-display: clamp(3.4rem, 11.5vw, 15.5rem);
-  --text-title: clamp(2.6rem, 6.2vw, 7.75rem);
-  --text-heading: clamp(1.7rem, 2.8vw, 3.1rem);
-  --text-lede: clamp(1.0625rem, 1.25vw, 1.45rem);
+  /* The name of the house: one line across the street, under the building rather than over it. */
+  --text-display: clamp(2.6rem, 7.1vw, 10rem);
+  --text-title: clamp(2.2rem, min(5.4vw, 11vh), 6.5rem);
+  --text-heading: clamp(1.3rem, 2vw, 2.2rem);
+  --text-lede: clamp(1rem, 1.15vw, 1.3rem);
 }
 
 @layer base {
@@ -81,20 +82,32 @@
   }
 }
 
-/* "wide:" — screens clearly wider than tall. The upright video of the dining room stands in
-   an arch there, and fills the screen everywhere else (see Inside.tsx; MQ.wide in lib/gsap.ts). */
+/* "wide:" — screens clearly wider than tall. The upright video of the dining room is a slab
+   down the left edge there, and fills the screen everywhere else (see Inside.tsx; MQ.wide in lib/gsap.ts). */
 @custom-variant wide {
   @media (min-aspect-ratio: 5/4) {
     @slot;
   }
 }
 
-/* Headline serif: light, tight, a little old-world. */
-@utility display {
+/* Headlines: a wide, heavy grotesque in capitals. The words in italics inside them are set
+   in the serif, lower-case, so every headline has two voices. (Plain rules, not utilities,
+   on purpose: a headline keeps this weight, tracking and leading whatever else is on it.) */
+.display {
+  font-family: var(--font-archivo), "Arial Black", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 800;
+  font-stretch: 112%;
+  letter-spacing: -0.035em;
+  line-height: 0.9;
+  text-transform: uppercase;
+}
+.display em {
   font-family: var(--font-display);
-  font-weight: 300;
-  letter-spacing: -0.022em;
-  line-height: 0.95;
+  font-style: italic;
+  font-weight: 400;
+  font-stretch: normal;
+  letter-spacing: -0.02em;
+  text-transform: none;
 }
 
 /* Small capital labels. */
@@ -310,20 +323,6 @@ html.is-loading header {
   }
 }
 
-/* ── Footer: on screens tall enough to show all of it, it is pinned to the bottom of the
-      screen, under the page, and the page lifts off it at the end (see ScrollFx). ── */
-@media (min-width: 1024px) and (min-height: 760px) and (prefers-reduced-motion: no-preference) {
-  .uncover {
-    position: sticky;
-    bottom: 0;
-  }
-}
-
-/* ── Marquee: moved by script, at a speed that follows the scroll (see Marquee.tsx). ── */
-.marquee-track {
-  will-change: transform;
-}
-
 /* ── The scroll cue under the hero headline ── */
 @keyframes cue {
   0% {
@@ -362,34 +361,4 @@ html.is-loading header {
   *::after {
     transition-duration: 0.01ms !important;
   }
-}
-
-/* ──────────────────────────────────────────────────────────────
-   Version two (the home page: the 3D site): the same sections in a heavier voice.
-   Headlines are set in a wide, heavy grotesque in capitals; the
-   words in italics inside them stay in the serif, lower-case, so
-   every headline is two voices. Sizes come down to make room.
-   ────────────────────────────────────────────────────────────── */
-.v2 {
-  /* The name on one line across the street, under the building rather than over it. */
-  --text-display: clamp(2.6rem, 7.1vw, 10rem);
-  --text-title: clamp(2.2rem, min(5.4vw, 11vh), 6.5rem);
-  --text-heading: clamp(1.3rem, 2vw, 2.2rem);
-  --text-lede: clamp(1rem, 1.15vw, 1.3rem);
-}
-.v2 .display {
-  font-family: var(--font-archivo), "Arial Black", "Helvetica Neue", Arial, sans-serif;
-  font-weight: 800;
-  font-stretch: 112%;
-  letter-spacing: -0.035em;
-  line-height: 0.9;
-  text-transform: uppercase;
-}
-.v2 .display em {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 400;
-  font-stretch: normal;
-  letter-spacing: -0.02em;
-  text-transform: none;
 }

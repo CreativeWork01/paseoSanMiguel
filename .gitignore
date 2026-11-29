@@ -21,7 +21,7 @@ npm-debug.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# source material kept off the public repo: the two original videos and the client's photos.
-# (scripts/extract-frames.mjs and scripts/optimize-images.mjs need them to rebuild public/frames and public/images)
-/*.mp4
+# source material kept off the public repo: the original videos (./source) and the client's photos (./IMG).
+# (the scripts in ./scripts need them to rebuild public/video, public/frames and public/images)
+/source/
 /IMG/

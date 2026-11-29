@@ -15,7 +15,7 @@ const MAX = 4.5;
  * seen through it is the page itself, the street the site begins on (held small, so the
  * whole house stands in the window: see lib/entrance.ts).
  *
- * While the first frames of the hero sequence arrive, the window opens from its sill
+ * While the hero's film arrives, the window opens from its sill
  * upwards and a fine line draws itself round it, both following the number that counts
  * up. When enough frames are in (or after MAX seconds) the words leave and the window
  * grows until the wall has gone past the edges of the screen: you are standing in the
@@ -41,7 +41,7 @@ export function Curtain() {
 
       if (!svg.current || !wall.current) return;
 
-      /** How much of the hero sequence is in (eased). */
+      /** How much of the hero is in (eased). */
       const shown = { value: 0 };
       let target = 0;
       let lifted = false;

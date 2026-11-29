@@ -16,14 +16,11 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  async redirects() {
-    // Where the home page was tried out before it became the home page.
-    return [{ source: "/v2/auto", destination: "/", permanent: false }];
-  },
   async headers() {
     return [
       {
-        // The hero's image sequence: fetched once, then kept by the browser for a month.
+        // The image sequence of the dining room: fetched once, then kept by the browser for a month.
+        // (Its addresses carry a version, so a new sequence is never mistaken for the old one.)
         source: "/frames/:path*",
         headers: [{ key: "Cache-Control", value: "public, max-age=2592000" }],
       },

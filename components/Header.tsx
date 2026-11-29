@@ -5,13 +5,11 @@ import { business, nav } from "@/content/business";
 import { ArchMark } from "@/components/ui/ArchMark";
 
 /**
- * Fixed header. Over the hero it is a translucent grey bar with light text; past the hero
- * it becomes a paper bar. It slides away when scrolling down and comes back when scrolling up.
- *
- * `darkUntil` is the id of the section that ends the dark opening of the page: the hero,
- * unless the page says otherwise (version two's opening runs on through the pupusa's story).
+ * Fixed header. Over the dark opening of the page (the hero's film and the pupusa's story)
+ * it is a translucent grey bar with light text; from the menu on it becomes a paper bar.
+ * It slides away when scrolling down and comes back when scrolling up.
  */
-export function Header({ darkUntil = "top" }: { darkUntil?: string }) {
+export function Header() {
   const [solid, setSolid] = useState(false);
   const [hidden, setHidden] = useState(false);
   const last = useRef(0);
@@ -19,8 +17,9 @@ export function Header({ darkUntil = "top" }: { darkUntil?: string }) {
   useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY;
-      const hero = document.getElementById(darkUntil);
-      // The next section melts over the end of the hero, so the header changes a little early.
+      // The dark opening ends with the pupusa's story.
+      const hero = document.getElementById("pupusas");
+      // The menu rises over the end of it, so the header changes a little early.
       const pastHero = y > (hero ? hero.offsetTop + hero.offsetHeight - window.innerHeight * 0.3 : 0);
       setSolid(pastHero);
       // Inside the hero the header stays put; after it, it follows the scroll direction.
@@ -32,7 +31,7 @@ export function Header({ darkUntil = "top" }: { darkUntil?: string }) {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, [darkUntil]);
+  }, []);
 
   return (
     <header

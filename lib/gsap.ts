@@ -35,7 +35,7 @@ export function whenReady(callback: () => void) {
   return () => window.removeEventListener(READY_EVENT, callback);
 }
 
-/* ── How much of the hero's image sequence is ready (0–1); the loading curtain shows it. ── */
+/* ── How much of the hero is ready (0–1: its film has its first picture); the loading curtain shows it. ── */
 let loaded = 0;
 const listeners = new Set<(value: number) => void>();
 
