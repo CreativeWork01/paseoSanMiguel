@@ -8,13 +8,17 @@ import clip from "@/content/video.generated.json";
 import { business } from "@/content/business";
 
 /**
- * Moments of the video, in seconds: when the name leaves, the door from 2.3 to 3.5, the
- * counter from 4.75. (In seconds, not fractions, so trimming the end of the film moves nothing.)
+ * Moments of the video, in seconds: when the name leaves (the house is filling the street),
+ * and the door (the camera is at its arch at 3.2 and through it at 3.7).
+ *
+ * The last caption belongs to the end of the film, wherever the film is cut (LENGTH in
+ * scripts/encode-video.mjs): it starts a moment before the picture comes to rest and
+ * settles just after, and the door's caption makes way for it.
  */
-const NAME_OUT = 1.35;
-const DOOR_IN = 2.3;
-const DOOR_OUT = 3.5;
-const COUNTER_IN = 4.75;
+const NAME_OUT = 1.2;
+const DOOR_IN = 2.45;
+const COUNTER_IN = Math.min(5.2, clip.duration - 0.25);
+const DOOR_OUT = Math.min(3.55, COUNTER_IN - 0.45);
 
 /**
  * The opening: a film of the walk from across the street, through the door, to the
@@ -24,7 +28,8 @@ const COUNTER_IN = 4.75;
  * way to watch it again).
  *
  * The video and its poster are web copies made by scripts/encode-video.mjs: the whole
- * picture for wide screens, its middle strip for upright ones. It stops while it is off
+ * picture for wide screens (and a sharper one for very large ones), its middle strip for
+ * upright ones. It stops while it is off
  * screen. With reduced motion nothing plays: the street, the name, and the page below.
  */
 export function Hero() {
@@ -49,7 +54,9 @@ export function Hero() {
       const ready = () => reportHeroProgress(1);
       video.addEventListener("loadeddata", ready, { once: true });
       video.preload = slowConnection() ? "metadata" : "auto";
-      video.src = `/video/${upright ? "hero-upright" : "hero"}.mp4?v=${clip.version}`;
+      // A screen with more pixels across than the ordinary film has is given the sharper one.
+      const large = !upright && window.innerWidth * Math.min(window.devicePixelRatio || 1, 2) > 2200 && !slowConnection();
+      video.src = `/video/${upright ? "hero-upright" : large ? "hero-large" : "hero"}.mp4?v=${clip.version}`;
       video.load();
 
       let cancelled = false;
@@ -79,12 +86,17 @@ export function Hero() {
         );
       const bar = section.querySelector<HTMLElement>("[data-hero-bar]");
 
-      const tick = () => {
+      /** Seconds since the film came to rest on its last picture. */
+      let rested = 0;
+      const tick = (_time: number, delta: number) => {
         if (!started) return;
-        const at = video.currentTime;
+        // The captions follow the video's clock, and go on a little after the film has
+        // stopped: the last one finishes arriving over the still picture.
+        rested = video.ended ? rested + delta / 1000 : 0;
+        const at = video.currentTime + rested;
         // Past its last caption the timeline simply stays at its end.
         captions.time(Math.min(at, captions.duration()));
-        if (bar) bar.style.transform = `scaleX(${Math.min(1, at / (video.duration || clip.duration)).toFixed(4)})`;
+        if (bar) bar.style.transform = `scaleX(${Math.min(1, video.currentTime / (video.duration || clip.duration)).toFixed(4)})`;
         section.dataset.step = String(at < DOOR_IN - 0.15 ? 0 : at < COUNTER_IN - 0.3 ? 1 : 2);
       };
       gsap.ticker.add(tick);
