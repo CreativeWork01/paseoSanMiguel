@@ -11,7 +11,7 @@ import type { ReactNode } from "react";
  */
 export function Rise({
   color,
-  rim = "var(--clay)",
+  rim = "var(--maiz)",
   overlap = false,
   children,
 }: {

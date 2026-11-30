@@ -147,11 +147,11 @@ export function Curtain() {
     <div
       ref={root}
       aria-hidden="true"
-      className="curtain fixed inset-0 z-[100] flex-col justify-between bg-ember p-[var(--gutter)] text-paper"
+      className="curtain fixed inset-0 z-[100] flex-col justify-between bg-dusk p-[var(--gutter)] text-paper"
     >
       {/* The wall, with the window cut out of it, and the line round the window. */}
       <svg ref={svg} className="pointer-events-none absolute inset-0 h-full w-full">
-        <path ref={wall} fillRule="evenodd" className="fill-ember" />
+        <path ref={wall} fillRule="evenodd" className="fill-dusk" />
         <path
           ref={line}
           data-curtain-rule

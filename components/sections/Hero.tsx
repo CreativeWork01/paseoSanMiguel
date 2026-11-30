@@ -167,7 +167,7 @@ export function Hero() {
       data-step="0"
       data-air="none"
       aria-label={`${business.name}: a walk from the street to the counter`}
-      className="relative h-lvh overflow-hidden bg-ember bg-cover bg-center text-paper"
+      className="relative h-lvh overflow-hidden bg-dusk bg-cover bg-center text-paper"
       style={{ backgroundImage: `url(${clip.placeholder})` }}
     >
       <div data-hero-picture className="absolute inset-0 will-change-[filter,transform]">
@@ -204,7 +204,7 @@ export function Hero() {
         {/* 2 · The door */}
         <div data-hero-b className="wrap invisible absolute inset-0 flex flex-col items-center justify-center text-center motion-reduce:hidden">
           {/* A soft shadow behind the words: the brick behind them is busy. */}
-          <span className="pointer-events-none absolute left-1/2 top-1/2 h-[min(34rem,70%)] w-[min(72rem,120%)] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(closest-side,rgb(32_23_20/0.62),transparent)]" />
+          <span className="pointer-events-none absolute left-1/2 top-1/2 h-[min(34rem,70%)] w-[min(72rem,120%)] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(closest-side,rgb(18_26_51/0.62),transparent)]" />
           <p className="label relative mb-5">{business.address.street}</p>
           <p className="display relative text-[length:var(--text-title)]">
             The door <em>is open.</em>
@@ -223,7 +223,7 @@ export function Hero() {
             <a
               href="#menu"
               data-magnetic
-              className="btn label rounded-full bg-paper px-7 py-4 text-ink [--btn-fill:var(--clay)] [--btn-ink:var(--ink)]"
+              className="btn label rounded-full bg-paper px-7 py-4 text-ink [--btn-fill:var(--maiz)] [--btn-ink:var(--ink)]"
             >
               See the menu
             </a>

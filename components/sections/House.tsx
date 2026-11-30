@@ -186,7 +186,7 @@ export function House() {
   );
 
   return (
-    <section ref={root} id="gallery" data-air="embers" className="relative bg-ember text-paper">
+    <section ref={root} id="gallery" data-air="embers" className="relative bg-dusk text-paper">
       {/* The brickwork fades out towards both edges, so the seams with its neighbours are clean. */}
       <div className="pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_bottom,transparent,#000_18%,#000_82%,transparent)]">
         <div className="bricks absolute inset-0 text-paper opacity-[0.045]" />
@@ -201,7 +201,7 @@ export function House() {
           className="no-scrollbar flex w-full snap-x snap-mandatory scroll-px-[var(--gutter)] items-start gap-[clamp(1.5rem,5vw,6rem)] overflow-x-auto px-[var(--gutter)] will-change-transform lg:w-max lg:snap-none lg:items-center lg:overflow-visible"
         >
           <div className="w-[min(82vw,34rem)] shrink-0 snap-start self-center lg:mr-[4vw] lg:w-[clamp(30rem,34vw,50rem)]">
-            <p className="label mb-6 text-clay">The building</p>
+            <p className="label mb-6 text-maiz">The building</p>
             <h2 className="display text-[length:var(--text-title)]">
               The house <em>on the corner.</em>
             </h2>
@@ -256,7 +256,7 @@ export function House() {
 
         <div className="wrap absolute inset-x-0 bottom-10 hidden lg:block">
           <span className="block h-px w-full bg-paper/15">
-            <span data-house-bar className="block h-full origin-left bg-clay" />
+            <span data-house-bar className="block h-full origin-left bg-maiz" />
           </span>
         </div>
       </div>

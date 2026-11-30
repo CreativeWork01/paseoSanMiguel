@@ -6,7 +6,7 @@ import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 /**
  * The air of the place: one canvas over the whole screen, in front of the page.
  *
- *  - Over the paper sections, corn-flour dust: pale clay specks that hang and drift.
+ *  - Over the paper sections, corn-flour dust: pale specks that hang and drift.
  *  - Over the dark sections, embers off the griddle: small lights that rise and flicker.
  *  - Over the volcano at dusk, sparks thrown from the crater, which arc and fall.
  *

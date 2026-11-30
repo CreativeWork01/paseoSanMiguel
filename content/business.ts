@@ -42,7 +42,7 @@ export const business = {
 } as const;
 
 export const nav = [
-  { label: "Pupusas", href: "#pupusas" },
+  { label: "The table", href: "#table" },
   { label: "Menu", href: "#menu" },
   { label: "The house", href: "#house" },
   { label: "El Salvador", href: "#el-salvador" },

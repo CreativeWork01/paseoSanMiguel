@@ -273,7 +273,7 @@ export function Inside() {
       data-step="0"
       data-air="embers"
       aria-labelledby="inside-title"
-      className="relative h-[500lvh] bg-ember text-paper motion-reduce:h-auto"
+      className="relative h-[500lvh] bg-dusk text-paper motion-reduce:h-auto"
     >
       <div className="sticky top-0 h-lvh overflow-hidden motion-reduce:relative motion-reduce:h-auto">
         <div data-inside-inner className="absolute inset-0 motion-reduce:relative wide:flex">
@@ -286,11 +286,11 @@ export function Inside() {
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(to_right,rgb(42_24_20/0.35)_30%,rgb(42_24_20/0.82)_62%,var(--ember)_96%)] wide:block"
+            className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(to_right,rgb(16_26_64/0.35)_30%,rgb(16_26_64/0.82)_62%,var(--dusk)_96%)] wide:block"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(to_bottom,var(--ember),transparent_24%,transparent_76%,var(--ember))] wide:block"
+            className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(to_bottom,var(--dusk),transparent_24%,transparent_76%,var(--dusk))] wide:block"
           />
 
           {/* The video. Wide: a slab down the left edge, as tall as the screen. Upright: all of it. */}
@@ -304,14 +304,14 @@ export function Inside() {
             >
               <canvas ref={canvas} aria-hidden="true" className="absolute inset-0 h-full w-full will-change-transform" />
               {/* Upright screens: the picture melts into the section above, and darkens under the words. */}
-              <div className="pointer-events-none absolute inset-x-0 top-0 h-[18%] bg-gradient-to-b from-ember to-transparent wide:hidden" />
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-ember via-ember/70 to-transparent wide:hidden" />
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-[18%] bg-gradient-to-b from-dusk to-transparent wide:hidden" />
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-dusk via-dusk/70 to-transparent wide:hidden" />
               {/* Wide screens: a little shade at the top, under the header. */}
               <div className="pointer-events-none absolute inset-x-0 top-0 hidden h-[16%] bg-gradient-to-b from-ink/45 to-transparent wide:block" />
             </div>
             {/* How far along the walk we are, drawn down the edge of the video. */}
             <span aria-hidden="true" className="absolute inset-y-0 right-0 hidden w-px bg-paper/20 motion-reduce:hidden wide:block">
-              <span data-inside-rail className="block h-full w-full origin-top bg-clay" style={{ transform: "scaleY(0)" }} />
+              <span data-inside-rail className="block h-full w-full origin-top bg-maiz" style={{ transform: "scaleY(0)" }} />
             </span>
           </div>
 
@@ -321,7 +321,7 @@ export function Inside() {
             className="wrap relative z-10 flex h-svh flex-col justify-end gap-6 pb-[clamp(2rem,6vh,4rem)] motion-reduce:h-auto motion-reduce:min-h-svh motion-reduce:pt-[60svh] wide:mx-0 wide:h-lvh wide:min-w-0 wide:max-w-none wide:flex-1 wide:justify-between wide:gap-8 wide:px-[clamp(2rem,5.5vw,7rem)] wide:pb-[clamp(2.5rem,7vh,5rem)] wide:pt-[clamp(6rem,14vh,9rem)] wide:motion-reduce:h-auto wide:motion-reduce:min-h-lvh wide:motion-reduce:pt-32"
           >
             <div className="flex items-start justify-between gap-8">
-              <p className="label flex items-center gap-3 text-clay">
+              <p className="label flex items-center gap-3 text-maiz">
                 <span className="inline-block h-px w-10 bg-current" />
                 The dining room
               </p>
@@ -331,7 +331,7 @@ export function Inside() {
                 aria-hidden="true"
                 className="hidden items-end gap-3 motion-reduce:!hidden wide:flex"
               >
-                <span className="outline-type display block h-[1.1em] overflow-hidden pr-[0.08em] text-[clamp(3.5rem,min(12vw,19lvh),13rem)] italic leading-[1.1] text-clay">
+                <span className="outline-type display block h-[1.1em] overflow-hidden pr-[0.08em] text-[clamp(3.5rem,min(12vw,19lvh),13rem)] italic leading-[1.1] text-maiz">
                   <span data-inside-digits className="block will-change-transform">
                     {steps.map((step, index) => (
                       <span key={step.name} className="block h-[1.1em] tabular-nums">
@@ -378,7 +378,7 @@ export function Inside() {
               {steps.map((step, index) => (
                 <li key={step.name}>
                   <span className="mb-3 block h-px w-full bg-paper/20">
-                    <span data-inside-seg={index} className="block h-full origin-left bg-clay" style={{ transform: "scaleX(0)" }} />
+                    <span data-inside-seg={index} className="block h-full origin-left bg-maiz" style={{ transform: "scaleX(0)" }} />
                   </span>
                   0{index + 1}
                   <span className="hidden sm:inline"> · {step.name}</span>
@@ -401,7 +401,7 @@ export function Inside() {
         {/* The wall you come in through, with its arched window (see lib/archWindow.ts).
             Switched on by the script that drives it. */}
         <svg data-inside-entry aria-hidden="true" className="pointer-events-none absolute inset-0 z-30 hidden h-full w-full text-paper">
-          <path data-inside-wall fillRule="evenodd" className="fill-ember" />
+          <path data-inside-wall fillRule="evenodd" className="fill-dusk" />
           <path
             data-inside-line-round
             pathLength={1}

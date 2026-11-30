@@ -83,7 +83,7 @@ export function DuskScene() {
       <svg viewBox={VIEW} preserveAspectRatio={FIT} aria-hidden="true" className="absolute inset-0 h-full w-full">
         <defs>
           <linearGradient id="dusk-sky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#1b3a7a" />
+            <stop offset="0" stopColor="#1e44a0" />
             <stop offset="0.34" stopColor="#30498c" />
             <stop offset="0.56" stopColor="#7c5b88" />
             <stop offset="0.72" stopColor="#cf7f5b" />
@@ -91,9 +91,9 @@ export function DuskScene() {
             <stop offset="1" stopColor="#f7dcb4" />
           </linearGradient>
           <linearGradient id="dusk-night" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#0b1533" stopOpacity="0" />
-            <stop offset="0.34" stopColor="#0b1533" stopOpacity="0.9" />
-            <stop offset="1" stopColor="#0b1533" />
+            <stop offset="0" stopColor="#080e28" stopOpacity="0" />
+            <stop offset="0.34" stopColor="#080e28" stopOpacity="0.9" />
+            <stop offset="1" stopColor="#080e28" />
           </linearGradient>
           <radialGradient id="dusk-halo">
             <stop offset="0" stopColor="#fff0cf" stopOpacity="0.95" />

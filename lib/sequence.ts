@@ -1,7 +1,8 @@
 /**
  * A video turned into an image sequence (see scripts/extract-frames.mjs) and drawn on a
  * canvas, one frame per position, so it can be tied to the scroll: forwards scrolling
- * down, backwards scrolling up. The walk through the dining room is played this way.
+ * down, backwards scrolling up. The walk through the dining room is played this way, and so
+ * are the dishes that put themselves together (see scripts/extract-dishes.mjs).
  */
 
 export type Sequence = {
@@ -23,6 +24,13 @@ type Options = {
   glow?: HTMLCanvasElement | null;
   /** Fetch the first frame only (for visitors who asked for no motion). */
   still?: boolean;
+  /**
+   * False leaves the canvas see-through until its first frame is in (the page shows through
+   * it); by default it is opaque, which is a little cheaper to draw.
+   */
+  opaque?: boolean;
+  /** The frames' own width: the canvas is never made larger than this, however big it is drawn. */
+  maxWidth?: number;
 };
 
 /**
@@ -59,10 +67,14 @@ export function slowConnection() {
   return Boolean(connection?.saveData) || (connection?.effectiveType ? connection.effectiveType !== "4g" : false);
 }
 
-/** How many pixels across the glow canvas is. */const GLOW = 48;
+/** How many pixels across the glow canvas is. */
+const GLOW = 48;
 
-export function createSequence(canvas: HTMLCanvasElement, { count, url, glow = null, still = false }: Options): Sequence | null {
-  const ctx = canvas.getContext("2d", { alpha: false });
+export function createSequence(
+  canvas: HTMLCanvasElement,
+  { count, url, glow = null, still = false, opaque = true, maxWidth = Infinity }: Options,
+): Sequence | null {
+  const ctx = canvas.getContext("2d", { alpha: !opaque });
   if (!ctx) return null;
   // The glow is see-through until its first frame is in, so it never shows as a black sheet.
   const glowCtx = glow?.getContext("2d") ?? null;
@@ -111,7 +123,8 @@ export function createSequence(canvas: HTMLCanvasElement, { count, url, glow = n
 
   const resize = () => {
     let changed = false;
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    const wanted = canvas.clientWidth * Math.min(window.devicePixelRatio || 1, 2);
+    const ratio = wanted > maxWidth ? maxWidth / canvas.clientWidth : wanted / (canvas.clientWidth || 1);
     const width = Math.round(canvas.clientWidth * ratio);
     const height = Math.round(canvas.clientHeight * ratio);
     if (width && height && (canvas.width !== width || canvas.height !== height)) {

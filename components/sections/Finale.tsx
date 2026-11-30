@@ -2,7 +2,7 @@ import { business, addressLine } from "@/content/business";
 import { OpenStatus } from "@/components/ui/OpenStatus";
 
 const links = [
-  { label: "The pupusa", href: "#pupusas" },
+  { label: "The table", href: "#table" },
   { label: "Menu", href: "#menu" },
   { label: "The house", href: "#house" },
   { label: "El Salvador", href: "#el-salvador" },
@@ -10,15 +10,19 @@ const links = [
 ];
 
 /**
- * The end of the page, and its footer. It is see-through: behind it the 3D stage shows
- * red beans falling through the dark (see components/Experience.tsx, lib/stage.ts).
- * Everything a guest needs to get here is on it in plain text.
+ * The end of the page, and its footer: the wall of the house, late, with sparks from the
+ * griddle in the air (see Atmosphere). Everything a guest needs to get here is on it in
+ * plain text.
  */
 export function Finale() {
   return (
-    <footer data-finale data-air="none" className="relative flex min-h-lvh flex-col justify-between text-paper">
-      <div className="wrap pt-[clamp(6rem,14vh,10rem)]">
-        <p className="label mb-6 flex items-center gap-3 text-clay">
+    <footer data-air="embers" className="relative flex min-h-lvh flex-col justify-between bg-night text-paper">
+      {/* The brickwork of the wall, fading out towards the top and the bottom. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_bottom,transparent,#000_30%,#000_70%,transparent)]">
+        <div className="bricks absolute inset-0 text-paper opacity-[0.04]" />
+      </div>
+      <div className="wrap relative pt-[clamp(6rem,14vh,10rem)]">
+        <p className="label mb-6 flex items-center gap-3 text-maiz">
           <span className="inline-block h-px w-10 bg-current" />
           {business.hours.days} · {business.hours.label}
         </p>
@@ -27,7 +31,7 @@ export function Finale() {
         </h2>
       </div>
 
-      <div className="wrap pb-8 pt-16">
+      <div className="wrap relative pb-8 pt-16">
         <div className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-[minmax(0,5fr)_minmax(0,3fr)_minmax(0,3fr)_minmax(0,2fr)]">
           <div data-build="left">
             <p className="label mb-4 text-paper/60">Find us</p>
@@ -45,7 +49,7 @@ export function Finale() {
                 target="_blank"
                 rel="noopener noreferrer"
                 data-magnetic
-                className="btn label rounded-full bg-paper px-7 py-4 text-ink [--btn-fill:var(--clay)] [--btn-ink:var(--ink)]"
+                className="btn label rounded-full bg-paper px-7 py-4 text-ink [--btn-fill:var(--maiz)] [--btn-ink:var(--ink)]"
               >
                 Get directions
               </a>

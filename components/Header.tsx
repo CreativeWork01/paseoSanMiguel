@@ -3,11 +3,17 @@
 import { useEffect, useRef, useState } from "react";
 import { business, nav } from "@/content/business";
 import { ArchMark } from "@/components/ui/ArchMark";
+import { MQ } from "@/lib/gsap";
 
 /**
- * Fixed header. Over the dark opening of the page (the hero's film and the pupusa's story)
- * it is a translucent grey bar with light text; from the menu on it becomes a paper bar.
- * It slides away when scrolling down and comes back when scrolling up.
+ * Fixed header. Over the hero's film it is a bar of smoked blue glass with light text; once
+ * the film has been left it becomes a paper bar. From then on it slides away when
+ * scrolling down and comes back when scrolling up.
+ *
+ * One exception, on upright screens: while the dishes are being put together
+ * (components/sections/Dishes.tsx) it stays. The plate sits in the upper part of the screen
+ * there with nothing above it, and that part of the page is long: the way to the menu
+ * should not be a scroll back up away.
  */
 export function Header() {
   const [solid, setSolid] = useState(false);
@@ -17,13 +23,16 @@ export function Header() {
   useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY;
-      // The dark opening ends with the pupusa's story.
-      const hero = document.getElementById("pupusas");
-      // The menu rises over the end of it, so the header changes a little early.
-      const pastHero = y > (hero ? hero.offsetTop + hero.offsetHeight - window.innerHeight * 0.3 : 0);
+      const hero = document.getElementById("top");
+      // The bar turns to paper as the bottom edge of the film reaches it.
+      const pastHero = y > (hero ? hero.offsetHeight - 80 : 0);
       setSolid(pastHero);
+      // The stage of the dishes is holding the screen (it is not there at all with reduced motion).
+      const stage = document.querySelector("[data-dishes]")?.getBoundingClientRect();
+      const atTable = Boolean(stage && stage.height && stage.top <= 0 && stage.bottom >= window.innerHeight);
+      const upright = !window.matchMedia(MQ.wide).matches;
       // Inside the hero the header stays put; after it, it follows the scroll direction.
-      if (!pastHero) setHidden(false);
+      if (!pastHero || (atTable && upright)) setHidden(false);
       else if (y > last.current + 4) setHidden(true);
       else if (y < last.current - 4) setHidden(false);
       last.current = y;
@@ -39,7 +48,7 @@ export function Header() {
         solid
           ? "border-b border-ink/10 bg-paper/90 text-ink backdrop-blur-md"
           : // Over the video: a smoked-glass bar, so the links read against sky and brick alike.
-            "border-b border-paper/15 bg-[rgb(40_36_34/0.42)] text-paper backdrop-blur-md"
+            "border-b border-paper/15 bg-[rgb(16_26_64/0.42)] text-paper backdrop-blur-md"
       } ${hidden ? "-translate-y-full" : ""}`}
     >
       <div className="wrap flex h-[4.5rem] items-center justify-between gap-6">
