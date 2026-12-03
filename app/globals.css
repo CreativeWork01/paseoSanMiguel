@@ -2,26 +2,36 @@
 @import "lenis/dist/lenis.css";
 
 /* ──────────────────────────────────────────────────────────────
-   Design tokens. The house at the blue hour: the blue of the sign
-   over the roof (also the blue of the Salvadoran flag, and of añil,
-   its indigo) for everything dark; white linen and porcelain for
-   everything light; and the colours that arrive on the plate, corn
-   and chile, for the accents.
+   Design tokens. The house itself, and little else: linen for the
+   page, the brick of its walls for the one strong colour, the black
+   of the griddle for the dark, corn for a line of light. The blue of
+   the sign over the roof (the flag's blue, and añil's) is kept for
+   the one chapter that is about El Salvador.
    ────────────────────────────────────────────────────────────── */
 :root {
-  --paper: #f7f2e8; /* the tablecloth. The dishes are photographed onto exactly this colour:
-                       keep it the same as PAPER in scripts/extract-dishes.mjs */
-  --sand: #ece4d2; /* a shade deeper, for bands and cards */
-  --ink: #121a33; /* blue-black: text on paper */
-  --brick: #b5371c; /* the walls, a little hotter: chile. The accent on light */
-  --maiz: #e8a93a; /* corn: the accent on dark, and line work */
-  --dusk: #101a40; /* the walls after sunset: dark sections */
-  --anil: #1e44a0; /* the sign, the flag, indigo */
-  --night: #080e28; /* the same blue, late */
-  --palm: #55633b; /* the palms by the door: line work only */
+  --paper: #f7f2e8; /* linen: the tablecloth. The dishes are photographed onto exactly this
+                       colour: keep it the same as PAPER in scripts/extract-dishes.mjs */
+  --sand: #eee7d8; /* a shade deeper, for bands */
+  --ink: #1d1714; /* warm black: text on paper */
+  --brick: #a63d24; /* the walls. The accent on light, and the stage of the pupusa */
+  --brick-deep: #8a2e1a; /* the same wall in shadow */
+  --maiz: #e8b458; /* corn: the accent on dark, and line work */
+  --char: #18110e; /* the griddle: dark sections */
+  --anil: #1e44a0; /* the sign, the flag, indigo: El Salvador only */
+  --night: #080e28; /* the same blue, late: El Salvador only */
+  --palm: #55633b; /* the palms by the door: the "open now" light */
+  --dusk: var(--char); /* (the parked walk through the dining room still asks for this name) */
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --gutter: clamp(1.25rem, 5vw, 5rem);
+  --ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+  --gutter: clamp(1.25rem, 4.5vw, 5rem);
+
+  /* Type sizes. The name of the house is two lines on a phone and one line across the
+     film from a tablet up (see the media query below). */
+  --text-display: clamp(4.25rem, 21.5vw, 9.5rem);
+  --text-title: clamp(2.75rem, min(6.6vw, 13.5vh), 8rem);
+  --text-heading: clamp(1.6rem, 2.35vw, 2.6rem);
+  --text-lede: clamp(1rem, 1.08vw, 1.2rem);
 }
 
 @theme inline {
@@ -29,20 +39,16 @@
   --color-sand: var(--sand);
   --color-ink: var(--ink);
   --color-brick: var(--brick);
+  --color-brick-deep: var(--brick-deep);
   --color-maiz: var(--maiz);
+  --color-char: var(--char);
   --color-dusk: var(--dusk);
   --color-anil: var(--anil);
   --color-night: var(--night);
   --color-palm: var(--palm);
 
-  --font-display: var(--font-cormorant), "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-display: var(--font-instrument), "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   --font-sans: var(--font-manrope), "Avenir Next", "Segoe UI", system-ui, sans-serif;
-
-  /* The name of the house: one line across the street, under the building rather than over it. */
-  --text-display: clamp(2.6rem, 7.1vw, 10rem);
-  --text-title: clamp(2.2rem, min(5.4vw, 11vh), 6.5rem);
-  --text-heading: clamp(1.3rem, 2vw, 2.2rem);
-  --text-lede: clamp(1rem, 1.15vw, 1.3rem);
 }
 
 @layer base {
@@ -84,8 +90,14 @@
   }
 }
 
-/* "wide:" — screens clearly wider than tall. The upright video of the dining room is a slab
-   down the left edge there, and fills the screen everywhere else (see Inside.tsx; MQ.wide in lib/gsap.ts). */
+@media (min-width: 48rem) {
+  :root {
+    --text-display: clamp(6rem, 13.4vw, 24rem);
+  }
+}
+
+/* "wide:" — screens clearly wider than tall. Stages that hold the screen (the dishes, the
+   pupusa) put words beside the plate there, and under it everywhere else (MQ.wide in lib/gsap.ts). */
 @custom-variant wide {
   @media (min-aspect-ratio: 5/4) {
     @slot;
@@ -105,31 +117,25 @@
   }
 }
 
-/* Headlines: a wide, heavy grotesque in capitals. The words in italics inside them are set
-   in the serif, lower-case, so every headline has two voices. (Plain rules, not utilities,
-   on purpose: a headline keeps this weight, tracking and leading whatever else is on it.) */
+/* Headlines: the serif, large and close-set, in sentence case. The words in italics inside
+   them are the ones the line leans on. (Plain rules, not utilities, on purpose: a headline
+   keeps this tracking and leading whatever else is on it.) */
 .display {
-  font-family: var(--font-archivo), "Arial Black", "Helvetica Neue", Arial, sans-serif;
-  font-weight: 800;
-  font-stretch: 112%;
-  letter-spacing: -0.035em;
-  line-height: 0.9;
-  text-transform: uppercase;
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.028em;
+  line-height: 0.94;
 }
 .display em {
-  font-family: var(--font-display);
   font-style: italic;
-  font-weight: 400;
-  font-stretch: normal;
   letter-spacing: -0.02em;
-  text-transform: none;
 }
 
 /* Small capital labels. */
 @utility label {
   font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.22em;
+  font-weight: 500;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
 }
 
@@ -153,15 +159,6 @@
   }
 }
 
-/* ── Brickwork: mortar lines in running bond, drawn in the current text colour. ── */
-.bricks {
-  background-color: currentColor;
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='112' height='56'%3E%3Cpath d='M0 .5h112M0 28.5h112M.5 0v28M56.5 28v28' fill='none' stroke='%23000'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='112' height='56'%3E%3Cpath d='M0 .5h112M0 28.5h112M.5 0v28M56.5 28v28' fill='none' stroke='%23000'/%3E%3C/svg%3E");
-  -webkit-mask-size: 112px 56px;
-  mask-size: 112px 56px;
-}
-
 /* A quiet underline that grows from the left on hover. */
 .link {
   background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
@@ -172,90 +169,74 @@
   background-size: 100% 1px;
 }
 
-/* ── Loading curtain: only shown when JS is running (class set by the inline script in
-      the layout). If the app never starts, it fades by itself after 9 seconds. ── */
-.curtain {
-  display: none;
+/* A line of a headline rises out of a mask (ScrollFx splits headings into lines; the
+   stages have their own). The mask is padded, so tails of letters and the lean of the
+   italic are not cut; the negative margin gives the room back. */
+.line-mask {
+  padding: 0.14em 0.1em 0.2em;
+  margin: -0.14em -0.1em -0.2em;
 }
-html.is-loading .curtain {
-  display: flex;
-  animation: curtain-failsafe 0.6s 9s forwards;
+.line {
+  will-change: transform;
 }
+
+/* ── The opening (components/sections/Hero.tsx). There is no loading screen in front of
+      the page: the hero itself opens dark, with only the name on it and a hairline that
+      fills while the film arrives; then the film rises from the bottom of the screen under
+      an arched edge and the rest comes on. These rules draw the dark start from the very
+      first paint. "is-loading" is put on <html> by the inline script in the layout (for
+      visitors who allow motion) and taken off by the hero, or by that script's own timer if
+      the app never starts: without it everything here is simply shown. ── */
 html.is-loading body {
   overflow: hidden;
 }
-/* The header stays out of the curtain's window; it fades in once the curtain has gone. */
+/* The header waits; it fades in (its own transition) once the film is most of the way up. */
 html.is-loading header {
   opacity: 0;
 }
-/* Its words wait for the display font (Curtain.tsx switches them on). */
-.curtain [data-curtain-text] {
+/* The film is there, under an edge that has not risen yet (Hero.tsx then draws the arch). */
+html.is-loading .hero-stage {
+  clip-path: inset(100% 0 0 0);
+}
+/* The name and the line above it wait for the display font (Hero.tsx marks them "set");
+   the other words wait for the film. */
+html.is-loading [data-hero-fade],
+html.is-loading [data-hero-rule],
+html.is-loading [data-hero-kicker]:not([data-set]),
+html.is-loading [data-hero-title]:not([data-set]) {
   visibility: hidden;
 }
-@keyframes curtain-failsafe {
-  to {
-    opacity: 0;
-    visibility: hidden;
-  }
+/* The line along the bottom that fills while the film is on its way. */
+.hero-loader {
+  display: none;
+}
+html.is-loading .hero-loader {
+  display: flex;
+}
+.hero-loader [data-load-text] {
+  visibility: hidden;
+}
+/* The film is a sheet with rounded bottom corners (app/page.tsx). While the screen is dark
+   they are square, so the page under them does not show as two light corners. */
+.hero-sheet {
+  transition: border-radius 1.2s var(--ease-out);
+}
+html.is-loading .hero-sheet {
+  border-radius: 0;
 }
 
-/* ── Hero and the walk inside: which of the three captions is current (set from the scroll position). ── */
-.hero-steps li {
-  opacity: 0.45;
-  transition: opacity 0.5s;
+/* ── The end of the film (components/sections/Hero.tsx). The film plays once. As the camera
+      comes to rest at the counter, the focus is pulled from the room to the name: the
+      picture goes soft and a little darker, keeping all its warmth, and the dark closes in
+      from the edges. --rest runs from 0 to 1 (Hero.tsx moves it, and marks the section
+      "resting" so the film carries no filter while it plays). ── */
+[data-resting] .hero-film {
+  filter: blur(calc(var(--rest, 0) * clamp(3px, 0.34vw, 8.5px))) brightness(calc(1 - 0.08 * var(--rest, 0)))
+    saturate(calc(1 + 0.12 * var(--rest, 0)));
 }
-.hero-steps li::before {
-  content: "";
-  display: inline-block;
-  width: 1.25rem;
-  height: 1px;
-  margin-right: 0.75rem;
-  vertical-align: middle;
-  background: currentColor;
-  transform-origin: left;
-  transform: scaleX(0.4);
-  transition: transform 0.5s var(--ease-out);
-}
-[data-step="0"] .hero-steps li:nth-child(1),
-[data-step="1"] .hero-steps li:nth-child(2),
-[data-step="2"] .hero-steps li:nth-child(3) {
-  opacity: 1;
-}
-[data-step="0"] .hero-steps li:nth-child(1)::before,
-[data-step="1"] .hero-steps li:nth-child(2)::before,
-[data-step="2"] .hero-steps li:nth-child(3)::before {
-  transform: scaleX(1);
-}
-
-/* ── The walk through the dining room: which of the three parts is current. ── */
-.walk-steps li {
-  opacity: 0.4;
-  transition: opacity 0.5s;
-}
-[data-step="0"] .walk-steps li:nth-child(1),
-[data-step="1"] .walk-steps li:nth-child(2),
-[data-step="2"] .walk-steps li:nth-child(3) {
-  opacity: 1;
-}
-
-/* Type drawn in outline, in the current text colour. */
-.outline-type {
-  -webkit-text-stroke: 1px currentColor;
-  -webkit-text-fill-color: transparent;
-}
-
-/* ── The terracotta floor of the house: square tiles with dark joints, laid flat in space
-      under the photographs of the building (see House.tsx). ── */
-.tiles {
-  background-color: #6b3220;
-  background-image:
-    linear-gradient(rgb(22 11 8 / 0.7) 4px, transparent 4px),
-    linear-gradient(90deg, rgb(22 11 8 / 0.7) 4px, transparent 4px),
-    linear-gradient(135deg, rgb(214 122 72 / 0.42), rgb(150 48 31 / 0.2));
-  background-size:
-    110px 110px,
-    110px 110px,
-    100% 100%;
+.hero-rest {
+  background: radial-gradient(120% 100% at 50% 38%, rgb(24 17 14 / 0), rgb(24 17 14 / 0.3) 55%, rgb(24 17 14 / 0.84));
+  opacity: var(--rest, 0);
 }
 
 /* ── The dishes that put themselves together (components/sections/Dishes.tsx).
@@ -307,11 +288,25 @@ html.is-loading header {
 .dish-step::before {
   content: "";
   flex: none;
-  width: 0.4375rem;
-  height: 0.4375rem;
+  width: 0.375rem;
+  height: 0.375rem;
   border-radius: 999px;
   background: var(--brick);
   transform: scale(var(--landed, 1));
+}
+
+/* ── The pupusa (components/sections/Pupusa.tsx): the plate is a cut-out, so the page can
+      stand behind it. Its picture is sized from its own proportions (--ratio: width over
+      height) to be as large as the screen allows in both directions. ── */
+.pupusa-plate {
+  width: min(var(--plate-w, 118vw), calc(var(--plate-h, 52svh) * var(--ratio)));
+  aspect-ratio: var(--ratio);
+}
+@media (min-aspect-ratio: 5/4) {
+  .pupusa-plate {
+    --plate-w: 60vw;
+    --plate-h: 80lvh;
+  }
 }
 
 /* ── A hairline along the top of a block that draws itself from the left (ScrollFx,
@@ -325,7 +320,7 @@ html.is-loading header {
   inset: 0 0 auto 0;
   height: 1px;
   background: currentColor;
-  opacity: 0.16;
+  opacity: 0.18;
   transform: scaleX(var(--rule, 1));
   transform-origin: left;
 }
@@ -376,7 +371,8 @@ html.is-loading header {
   pointer-events: none;
 }
 
-/* ── Menu rows lean towards the pointer. ── */
+/* ── The menu: rows lean towards the pointer, and a mark runs down the list of sections
+      to the one that is open (Menu.tsx moves it). ── */
 @media (hover: hover) {
   .menu-row h4,
   .menu-row .menu-leader {
@@ -386,7 +382,7 @@ html.is-loading header {
       background-color 0.4s;
   }
   .menu-row:hover h4 {
-    transform: translateX(0.6rem);
+    transform: translateX(0.5rem);
     color: var(--brick);
   }
   .menu-row:hover .menu-leader {
@@ -394,7 +390,22 @@ html.is-loading header {
   }
 }
 
-/* ── The scroll cue under the hero headline ── */
+/* ── A line of words that never stops (ScrollFx, data-marquee): it drifts by itself and is
+      hurried along, either way, by the scroll. Without script it stands still. ── */
+.marquee {
+  display: flex;
+  width: max-content;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+/* Type drawn in outline, in the current text colour. */
+.outline-type {
+  -webkit-text-stroke: 1px currentColor;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ── The scroll cue in the hero ── */
 @keyframes cue {
   0% {
     transform: scaleY(0);
@@ -415,6 +426,18 @@ html.is-loading header {
 }
 .cue-line {
   animation: cue 2.4s var(--ease-out) infinite;
+}
+
+/* ── Parked with the walk through the dining room (components/sections/Inside.tsx, not on
+      the page for now): which of its three parts is current. ── */
+.walk-steps li {
+  opacity: 0.4;
+  transition: opacity 0.5s;
+}
+[data-step="0"] .walk-steps li:nth-child(1),
+[data-step="1"] .walk-steps li:nth-child(2),
+[data-step="2"] .walk-steps li:nth-child(3) {
+  opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {

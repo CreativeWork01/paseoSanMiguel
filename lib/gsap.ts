@@ -21,33 +21,5 @@ export const MQ = {
   reduced: "(prefers-reduced-motion: reduce)",
 } as const;
 
-/** Fired on window when the loading curtain starts to lift. */
+/** Fired on window when the opening (Hero.tsx) hands the page over: from here it can be scrolled. */
 export const READY_EVENT = "psm:ready";
-
-/** Runs `callback` once the loading curtain is out of the way (straight away if there is none). */
-export function whenReady(callback: () => void) {
-  const html = document.documentElement;
-  if (!html.classList.contains("is-loading")) {
-    callback();
-    return () => {};
-  }
-  window.addEventListener(READY_EVENT, callback, { once: true });
-  return () => window.removeEventListener(READY_EVENT, callback);
-}
-
-/* ── How much of the hero is ready (0–1: its film has its first picture); the loading curtain shows it. ── */
-let loaded = 0;
-const listeners = new Set<(value: number) => void>();
-
-export function reportHeroProgress(value: number) {
-  loaded = Math.max(loaded, Math.min(1, value));
-  listeners.forEach((listener) => listener(loaded));
-}
-
-export function onHeroProgress(listener: (value: number) => void) {
-  listeners.add(listener);
-  listener(loaded);
-  return () => {
-    listeners.delete(listener);
-  };
-}

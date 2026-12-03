@@ -1,11 +1,15 @@
-import { Archivo, Cormorant_Garamond, Manrope } from "next/font/google";
+import { Instrument_Serif, Manrope } from "next/font/google";
 
-/** A fine, high-contrast serif for dish names and the italic words in headlines; a quiet sans for everything else. */
-export const cormorant = Cormorant_Garamond({
+/**
+ * Two voices. A narrow, high-contrast serif for everything that is read as a title (the
+ * name of the house, the dishes, the prices), with its italic for the words a headline
+ * leans on; and a quiet sans for the small print.
+ */
+export const instrument = Instrument_Serif({
   subsets: ["latin"],
-  weight: ["400"],
+  weight: "400",
   style: ["normal", "italic"],
-  variable: "--font-cormorant",
+  variable: "--font-instrument",
   display: "swap",
 });
 
@@ -15,12 +19,4 @@ export const manrope = Manrope({
   display: "swap",
 });
 
-/** The headline face: a heavy grotesque with a width axis, set in capitals. */
-export const archivo = Archivo({
-  subsets: ["latin"],
-  axes: ["wdth"],
-  variable: "--font-archivo",
-  display: "swap",
-});
-
-export const fontClasses = `${cormorant.variable} ${manrope.variable} ${archivo.variable}`;
+export const fontClasses = `${instrument.variable} ${manrope.variable}`;

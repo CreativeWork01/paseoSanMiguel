@@ -3,15 +3,17 @@
 import { gsap, ScrollTrigger, SplitText, useGSAP, MQ } from "@/lib/gsap";
 
 /**
- * The scroll effects shared by every section, switched on with data attributes.
+ * The scroll effects shared by every section, switched on with data attributes. One kind
+ * of movement throughout: things rise into place, straight, and come to rest.
  *
- *   data-split            a heading whose words fly in from every side and lock together
- *   data-build="left"     a block fitted in place like a panel, swinging in from that side
- *   data-reveal           comes into focus when it scrolls into view (data-delay="0.2" to stagger)
+ *   data-split            a heading whose lines rise out of a mask, one after another
+ *   data-reveal           rises into place when it scrolls into view (data-delay="0.2" to stagger)
+ *   data-build="left"     the same, arriving from that side: left, right, up or down
  *   data-focus            a picture uncovered from the bottom up, like a blind, settling as it goes
  *   data-parallax="12"    drifts by ±12% of its height while it crosses the screen
  *   data-grow             a picture that is small when it appears and full size at mid-screen
  *   data-rule             a hairline along the top (class "rule") that draws itself from the left
+ *   data-marquee          a line of words that drifts by itself and is hurried along by the scroll
  *   data-magnetic         a button that leans towards the pointer (mouse only)
  *   data-recede           the end of a section stepping back as the next one arrives
  *   data-rise-dome        the arch on top of a section that rises over the one before (see Rise)
@@ -36,48 +38,36 @@ export function ScrollFx() {
 
       all<HTMLElement>("[data-reveal]").forEach((el) => {
         gsap.from(el, {
-          y: 28,
+          y: 26,
           autoAlpha: 0,
-          filter: "blur(14px)",
           duration: 1.3,
+          ease: "power3.out",
           delay: Number(el.dataset.delay ?? 0),
-          clearProps: "filter",
+          clearProps: "transform",
           scrollTrigger: { trigger: el, start: "top 90%" },
         });
       });
 
-      // A block is set in place like a panel being fitted: it swings in from one side, from
-      // further back, and lies flat. `data-build` says which side: left, right, up or down.
-      const hinges: Record<string, gsap.TweenVars> = {
-        left: { x: -160, rotationY: 46, transformOrigin: "0% 50%" },
-        right: { x: 160, rotationY: -46, transformOrigin: "100% 50%" },
-        up: { y: 130, rotationX: -50, transformOrigin: "50% 100%" },
-        down: { y: -130, rotationX: 50, transformOrigin: "50% 0%" },
+      // A block arrives from one side and comes to rest. `data-build` says which side.
+      const sides: Record<string, gsap.TweenVars> = {
+        left: { x: -64 },
+        right: { x: 64 },
+        up: { y: 64 },
+        down: { y: -48 },
       };
       all<HTMLElement>("[data-build]").forEach((el) => {
-        // Hidden where it stands until its turn (not moved yet: a block waiting far below
-        // its place would be measured there, and neighbours in a row would start apart).
+        // Hidden where it stands until its turn (not moved yet: a block waiting away from
+        // its place would be measured there).
         gsap.set(el, { autoAlpha: 0 });
         ScrollTrigger.create({
           trigger: el,
-          start: "top 94%",
+          start: "top 92%",
           once: true,
           onEnter: () => {
             gsap.fromTo(
               el,
-              { ...(hinges[el.dataset.build ?? ""] ?? hinges.up), z: -280, transformPerspective: 1000, autoAlpha: 0 },
-              {
-                x: 0,
-                y: 0,
-                z: 0,
-                rotationX: 0,
-                rotationY: 0,
-                autoAlpha: 1,
-                duration: 1.5,
-                ease: "expo.out",
-                delay: Number(el.dataset.delay ?? 0),
-                clearProps: "transform",
-              },
+              { ...(sides[el.dataset.build ?? ""] ?? sides.up), autoAlpha: 0 },
+              { x: 0, y: 0, autoAlpha: 1, duration: 1.5, ease: "expo.out", delay: Number(el.dataset.delay ?? 0), clearProps: "transform" },
             );
           },
         });
@@ -90,10 +80,10 @@ export function ScrollFx() {
         timeline.fromTo(
           el,
           { clipPath: "inset(100% 0% 0% 0%)" },
-          { clipPath: "inset(0% 0% 0% 0%)", duration: 1.5, ease: "power4.inOut", clearProps: "clipPath" },
+          { clipPath: "inset(0% 0% 0% 0%)", duration: 1.6, ease: "power4.inOut", clearProps: "clipPath" },
           0,
         );
-        if (picture) timeline.fromTo(picture, { scale: 1.4 }, { scale: 1, duration: 2.2, ease: "power3.out" }, 0);
+        if (picture) timeline.fromTo(picture, { scale: 1.35 }, { scale: 1, duration: 2.4, ease: "power3.out" }, 0);
       });
 
       all<HTMLElement>("[data-parallax]").forEach((el) => {
@@ -112,7 +102,7 @@ export function ScrollFx() {
       all<HTMLElement>("[data-grow]").forEach((el) => {
         gsap.fromTo(
           el,
-          { scale: 0.8 },
+          { scale: 0.84 },
           {
             scale: 1,
             ease: "none",
@@ -136,6 +126,38 @@ export function ScrollFx() {
         );
       });
 
+      // ── A line of words that never stops. It drifts left at a walking pace; scrolling
+      //    hurries it along, and scrolling back up turns it round. Its track holds the same
+      //    words several times over, so it can be wound back by one copy without a seam. ──
+      const marquees = all<HTMLElement>("[data-marquee]").map((el) => {
+        const track = el.querySelector<HTMLElement>(".marquee");
+        const copy = track?.firstElementChild as HTMLElement | null;
+        if (!track || !copy) return () => {};
+        const place = gsap.quickSetter(track, "x", "px");
+        const watch = ScrollTrigger.create({ trigger: el, start: "top bottom", end: "bottom top" });
+        let x = 0;
+        let heading = -1;
+        let extra = 0;
+        const tick = (_time: number, delta: number) => {
+          if (!watch.isActive) return;
+          const width = copy.offsetWidth;
+          if (!width) return;
+          const velocity = watch.getVelocity();
+          if (Math.abs(velocity) > 40) heading = velocity > 0 ? -1 : 1;
+          // What the scroll adds dies away by itself.
+          extra += (Math.min(1800, Math.abs(velocity)) * 0.5 - extra) * 0.08;
+          x += heading * (56 + extra) * (Math.min(delta, 50) / 1000);
+          x = ((x % width) - width) % width;
+          place(x);
+        };
+        gsap.ticker.add(tick);
+        return () => {
+          gsap.ticker.remove(tick);
+          watch.kill();
+          gsap.set(track, { clearProps: "transform" });
+        };
+      });
+
       // ── Vertical changes of section ──
 
       // The arch on top of a rising section (see Rise) is tall when the section first shows
@@ -153,12 +175,11 @@ export function ScrollFx() {
       });
 
       // The section being left steps back as the next one arrives: a little smaller, a
-      // little dimmer, out of focus. It starts once the end of the section is on screen.
+      // little dimmer. It starts once the end of the section is on screen.
       all<HTMLElement>("[data-recede]").forEach((el) => {
         gsap.to(el, {
-          scale: 0.94,
-          opacity: 0.35,
-          filter: "blur(8px)",
+          scale: 0.96,
+          opacity: 0.4,
           transformOrigin: "50% 100%",
           ease: "none",
           scrollTrigger: { trigger: el, start: "bottom 92%", end: "bottom 22%", scrub: true },
@@ -171,36 +192,31 @@ export function ScrollFx() {
       document.fonts.ready.then(() => {
         if (cancelled) return;
 
-        // A heading is put together in front of you: its words come from every side and from
-        // different depths, turning as they fly, and lock into the line one after another.
-        const spread = gsap.utils.random;
-        splits = all<HTMLElement>("[data-split]").map((el) => {
-          gsap.set(el, { perspective: 900 });
-          return SplitText.create(el, {
-            type: "words",
+        // A heading is set line by line: each line rises out of its own mask (padded: see
+        // ".line-mask" in globals.css) and the next follows a beat behind.
+        splits = all<HTMLElement>("[data-split]").map((el) =>
+          SplitText.create(el, {
+            type: "lines",
+            mask: "lines",
+            linesClass: "line",
             autoSplit: true,
             onSplit: (self) =>
-              gsap.from(self.words, {
-                x: (index: number) => (index % 2 ? 1 : -1) * spread(120, 420),
-                y: () => spread(-220, 220),
-                z: () => spread(-700, 260),
-                rotationX: () => spread(-90, 90),
-                rotationY: () => spread(-110, 110),
-                rotation: () => spread(-18, 18),
-                autoAlpha: 0,
-                duration: 1.6,
+              gsap.from(self.lines, {
+                yPercent: 118,
+                duration: 1.5,
                 ease: "expo.out",
-                stagger: 0.075,
-                scrollTrigger: { trigger: el, start: "top 86%" },
+                stagger: 0.11,
+                scrollTrigger: { trigger: el, start: "top 88%" },
               }),
-          });
-        });
+          }),
+        );
 
         ScrollTrigger.refresh();
       });
 
       return () => {
         cancelled = true;
+        marquees.forEach((stop) => stop());
         splits.forEach((split) => split.revert());
       };
     });

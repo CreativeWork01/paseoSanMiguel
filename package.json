@@ -9,6 +9,7 @@
     "lint": "eslint",
     "frames": "node scripts/extract-frames.mjs",
     "dishes": "node scripts/extract-dishes.mjs",
+    "pupusa": "node scripts/extract-pupusa.mjs",
     "video": "node scripts/encode-video.mjs",
     "images": "node scripts/optimize-images.mjs"
   },

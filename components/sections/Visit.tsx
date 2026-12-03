@@ -7,11 +7,13 @@ import { OpenStatus } from "@/components/ui/OpenStatus";
 export function Visit() {
   const street = images.street;
   return (
-    <section id="visit" data-air="dust" className="bg-paper">
-      <div className="wrap py-[clamp(6rem,12vw,12rem)]">
+    <section id="visit" className="bg-paper">
+      {/* Extra room at the bottom: the footer's arch rises over it. */}
+      <div className="wrap pb-[clamp(8rem,20vw,21rem)] pt-[clamp(6rem,12vw,12rem)]">
         <div className="grid gap-x-[clamp(2rem,7vw,8rem)] gap-y-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
           <div>
-            <p data-reveal className="label mb-6 text-brick">
+            <p data-reveal className="label mb-6 flex items-center gap-3 text-brick">
+              <span className="inline-block h-px w-10 bg-current" />
               Visit
             </p>
             <h2 data-split className="display text-[length:var(--text-title)]">

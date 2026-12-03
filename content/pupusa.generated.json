@@ -1,0 +1,23 @@
+{
+  "version": "mx81wfjg",
+  "width": 1036,
+  "height": 772,
+  "plate": {
+    "x": 0.4995,
+    "y": 0.5984,
+    "width": 0.9508,
+    "height": 0.7358
+  },
+  "sets": {
+    "large": {
+      "count": 144,
+      "width": 1036,
+      "height": 772
+    },
+    "small": {
+      "count": 72,
+      "width": 640,
+      "height": 477
+    }
+  }
+}

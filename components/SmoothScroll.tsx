@@ -21,7 +21,7 @@ export function SmoothScroll() {
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
 
-    // Hold the page still while the loading curtain is down.
+    // Hold the page still during the opening (Hero.tsx).
     const start = () => lenis.start();
     if (document.documentElement.classList.contains("is-loading")) {
       lenis.stop();

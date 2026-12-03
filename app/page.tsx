@@ -1,8 +1,6 @@
 import { business } from "@/content/business";
 import { menu } from "@/content/menu";
-import { Atmosphere } from "@/components/Atmosphere";
 import { Cursor } from "@/components/Cursor";
-import { Curtain } from "@/components/Curtain";
 import { Header } from "@/components/Header";
 import { ScrollFx } from "@/components/ScrollFx";
 import { SmoothScroll } from "@/components/SmoothScroll";
@@ -11,7 +9,7 @@ import { Rise } from "@/components/ui/Rise";
 import { Hero } from "@/components/sections/Hero";
 import { Dishes } from "@/components/sections/Dishes";
 import { Menu } from "@/components/sections/Menu";
-import { Inside } from "@/components/sections/Inside";
+import { Pupusa } from "@/components/sections/Pupusa";
 import { House } from "@/components/sections/House";
 import { ElSalvador } from "@/components/sections/ElSalvador";
 import { Visit } from "@/components/sections/Visit";
@@ -62,31 +60,34 @@ const jsonLd = {
 };
 
 /**
- * The page. It opens with a film of the walk from the street to the counter (Hero); then
- * you are at your table, and seven dishes are put together in front of you (Dishes).
+ * The page. It opens dark, on the name alone; a film of the walk from the street to the
+ * counter rises under it (Hero); then you are at your table, and seven dishes are put
+ * together in front of you (Dishes).
  *
  * How one part gives way to the next, top to bottom:
  *
  *   hero → table          the film is a sheet with rounded corners: it lifts off the tablecloth
  *   table → menu          the last dish stays on the table while the menu rises over it with an arch (Rise)
- *   menu → inside         a dark wall rises with an arched window in it; the window grows until you are inside (Inside, lib/archWindow)
- *   inside → house        the room steps back and the photographs glide in (Inside, House)
+ *   menu → pupusa         the brick wall rises with an arch, and a plate of pupusas turns on it (Pupusa)
+ *   pupusa → house        the bare page rises with an arch and the photographs glide in (House)
  *   house → El Salvador   the gallery holds still and is covered by a rising arch (House, Rise)
  *   night → visit         night melts back into morning paper (Melt)
- *   visit → finale        the dark rises again with an arch (Rise, Finale)
+ *   visit → finale        the dark rises with an arch (Rise, Finale)
+ *
+ * (The walk through the dining room, components/sections/Inside.tsx, is off the page for
+ * now. It went between the menu and the house.)
  */
 export default function Home() {
   return (
-    <div className="bg-night">
+    <div className="bg-paper">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
-      <Curtain />
       <SmoothScroll />
       <Header />
       <main className="relative z-10 [overflow:clip]">
-        <div className="relative z-20 rounded-b-[clamp(1.5rem,4vw,4rem)] shadow-[0_30px_80px_-30px_rgb(8_14_40/0.7)] [overflow:clip]">
+        <div className="hero-sheet relative z-20 rounded-b-[clamp(1.5rem,4vw,4rem)] shadow-[0_30px_80px_-30px_rgb(24_17_14/0.55)] [overflow:clip]">
           <Hero />
         </div>
         {/* The tablecloth runs up under the film's rounded corners. */}
@@ -96,20 +97,21 @@ export default function Home() {
         <Rise color="var(--sand)">
           <Menu />
         </Rise>
-        <Rise color="var(--dusk)">
-          <Inside />
+        <Rise color="var(--brick)">
+          <Pupusa />
+        </Rise>
+        <Rise color="var(--paper)">
           <House />
         </Rise>
-        <Rise color="var(--anil)" rim="var(--paper)" overlap>
+        <Rise color="var(--anil)" overlap>
           <ElSalvador />
         </Rise>
         <Melt colors="var(--night) 0%, #4c426f 26%, #c98764 56%, #f1cfa9 80%, var(--paper) 100%" className="h-[55vh]" />
         <Visit />
-        <Rise color="var(--night)">
+        <Rise color="var(--char)">
           <Finale />
         </Rise>
       </main>
-      <Atmosphere />
       <Cursor />
       {/* Last on purpose: it measures the page after every section has set itself up. */}
       <ScrollFx />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { gsap, ScrollTrigger, useGSAP, MQ } from "@/lib/gsap";
 import { menu, menuFootnote, type MenuItem } from "@/content/menu";
 
@@ -11,7 +11,7 @@ function Row({ item }: { item: MenuItem }) {
   return (
     <li data-menu-row className="menu-row border-b border-ink/12 py-5">
       <div className="flex items-baseline gap-4">
-        <h4 className="font-display text-[clamp(1.4rem,1.9vw,1.75rem)] leading-tight">{item.name}</h4>
+        <h4 className="font-display text-[clamp(1.55rem,2vw,1.95rem)] leading-[1.08] tracking-[-0.01em]">{item.name}</h4>
         {item.price && (
           <>
             <span aria-hidden="true" className="menu-leader mb-1 h-px min-w-6 flex-1 self-end bg-ink/15" />
@@ -19,7 +19,7 @@ function Row({ item }: { item: MenuItem }) {
           </>
         )}
       </div>
-      {item.note && <p className="mt-1 max-w-[46ch] text-[0.9375rem] text-ink/65">{item.note}</p>}
+      {item.note && <p className="mt-1.5 max-w-[46ch] text-[0.9375rem] text-ink/65">{item.note}</p>}
     </li>
   );
 }
@@ -27,7 +27,8 @@ function Row({ item }: { item: MenuItem }) {
 /**
  * The whole menu as type: a list of sections on the left (tabs), the dishes on the right.
  * Every section is in the page (so it can be found, read and translated); the tabs only
- * choose which one is shown, and its rows rise into place when it is.
+ * choose which one is shown. A short mark runs down the list to the open section, and the
+ * rows of that section rise into place one after another.
  */
 export function Menu() {
   const root = useRef<HTMLElement>(null);
@@ -41,31 +42,17 @@ export function Menu() {
       const mm = gsap.matchMedia();
       mm.add(MQ.motion, () => {
         const rows = gsap.utils.toArray<HTMLElement>(`[data-menu-panel="${active}"] [data-menu-row]`);
-        const panel = root.current?.querySelector<HTMLElement>(`[data-menu-panel="${active}"]`);
-        const middle = panel ? panel.getBoundingClientRect().left + panel.offsetWidth / 2 : 0;
-        // Which side a row is laid in from: the left column from the left, the right from the right.
-        const side = (el: HTMLElement) => (el.getBoundingClientRect().left + 8 < middle ? -1 : 1);
-        // The list is laid like a floor: each row swings in from its own side and lies flat.
         // Start and end are both spelled out, because the rows of a section left earlier
         // were faded out (see `select`).
         const tween = gsap.fromTo(
           rows,
+          { y: 34, autoAlpha: 0 },
           {
-            x: (_index: number, el: HTMLElement) => side(el) * 90,
-            rotationY: (_index: number, el: HTMLElement) => side(el) * 48,
-            z: -160,
-            transformPerspective: 900,
-            transformOrigin: (_index: number, el: HTMLElement) => (side(el) < 0 ? "0% 50%" : "100% 50%"),
-            autoAlpha: 0,
-          },
-          {
-            x: 0,
-            rotationY: 0,
-            z: 0,
+            y: 0,
             autoAlpha: 1,
             duration: 1.1,
             ease: "expo.out",
-            stagger: 0.04,
+            stagger: 0.035,
             clearProps: "transform",
             // On arrival the rows wait for the section to scroll into view; after a tab is
             // chosen they play straight away.
@@ -80,6 +67,26 @@ export function Menu() {
     { scope: root, dependencies: [active], revertOnUpdate: true },
   );
 
+  // The mark beside the list of sections runs to the open one. (On its own, outside the
+  // block above: that one is undone every time the section changes, and the mark should
+  // set off from where it is.)
+  useEffect(() => {
+    const mark = root.current?.querySelector<HTMLElement>("[data-menu-mark]");
+    const tab = root.current?.querySelector<HTMLElement>(`#menu-tab-${menu[active].id}`);
+    if (!mark || !tab) return;
+    const place = (animate: boolean) => {
+      const y = tab.offsetTop + tab.offsetHeight / 2;
+      if (animate && window.matchMedia(MQ.motion).matches) gsap.to(mark, { y, duration: 0.9, ease: "expo.out", overwrite: true });
+      else gsap.set(mark, { y });
+    };
+    place(picked.current);
+    // The list is set in the display font: its rows are a different height once that is in.
+    const again = () => place(false);
+    document.fonts.ready.then(again);
+    window.addEventListener("resize", again);
+    return () => window.removeEventListener("resize", again);
+  }, [active]);
+
   const select = (index: number) => {
     if (index === active || leaving.current) return;
     picked.current = true;
@@ -92,7 +99,7 @@ export function Menu() {
       if (top && top.getBoundingClientRect().top < 0) top.scrollIntoView({ block: "start" });
     };
 
-    // The section on screen is lifted away first; the new one is then laid in its place.
+    // The section on screen is lifted away first; the new one then rises in its place.
     const rows = root.current?.querySelectorAll(`[data-menu-panel="${active}"] [data-menu-row]`);
     if (!rows?.length || window.matchMedia(MQ.reduced).matches) return show();
     leaving.current = true;
@@ -109,16 +116,17 @@ export function Menu() {
   };
 
   return (
-    <section ref={root} id="menu" data-air="dust" className="bg-sand">
+    <section ref={root} id="menu" className="bg-sand">
       {/* Extra room at the bottom: the next section's arch rises over it. */}
       <div data-recede className="wrap pb-[clamp(9rem,21vw,24rem)] pt-[clamp(6rem,12vw,12rem)]">
         <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-6">
           <div>
-            <p data-reveal className="label mb-6 text-brick">
+            <p data-reveal className="label mb-6 flex items-center gap-3 text-brick">
+              <span className="inline-block h-px w-10 bg-current" />
               Food &amp; drinks
             </p>
-            <h2 data-split className="display text-[length:var(--text-title)]">
-              The menu
+            <h2 data-split className="display text-[clamp(3.4rem,min(10vw,20vh),12rem)]">
+              The <em>menu</em>
             </h2>
           </div>
           <p data-build="right" className="max-w-[26rem] text-[length:var(--text-lede)] text-ink/75">
@@ -136,8 +144,9 @@ export function Menu() {
             role="tablist"
             aria-label="Menu sections"
             onKeyDown={onKeyDown}
-            className="no-scrollbar -mx-[var(--gutter)] flex gap-7 self-start overflow-x-auto px-[var(--gutter)] py-4 lg:sticky lg:top-24 lg:mx-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:p-0"
+            className="no-scrollbar relative -mx-[var(--gutter)] flex gap-7 self-start overflow-x-auto px-[var(--gutter)] py-4 lg:sticky lg:top-24 lg:mx-0 lg:flex-col lg:gap-1.5 lg:overflow-visible lg:p-0 lg:pl-9"
           >
+            <span aria-hidden="true" data-menu-mark className="absolute left-0 top-0 hidden h-px w-5 bg-brick lg:block" />
             {menu.map((section, index) => {
               const selected = index === active;
               return (
@@ -150,14 +159,14 @@ export function Menu() {
                   aria-controls={`menu-panel-${section.id}`}
                   tabIndex={selected ? 0 : -1}
                   onClick={() => select(index)}
-                  className={`group flex shrink-0 cursor-pointer items-baseline gap-3 text-left transition-colors duration-500 lg:py-1 ${
-                    selected ? "text-brick" : "text-ink/45 hover:text-ink"
+                  className={`group flex shrink-0 cursor-pointer items-baseline gap-3 text-left transition-colors duration-500 lg:py-0.5 ${
+                    selected ? "text-ink" : "text-ink/35 hover:text-ink/75"
                   }`}
                 >
-                  <span className="display whitespace-nowrap text-[clamp(1.6rem,3.6vw,3.75rem)]">
+                  <span className="display whitespace-nowrap text-[clamp(1.9rem,3.5vw,3.9rem)]">
                     {selected ? <em>{section.title}</em> : section.title}
                   </span>
-                  <span className="label tabular-nums">{countOf(index)}</span>
+                  <span className={`label tabular-nums transition-colors duration-500 ${selected ? "text-brick" : ""}`}>{countOf(index)}</span>
                 </button>
               );
             })}

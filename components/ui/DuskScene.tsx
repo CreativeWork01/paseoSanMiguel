@@ -103,6 +103,18 @@ export function DuskScene() {
           <filter id="dusk-soft" x="-20%" y="-20%" width="140%" height="140%">
             <feGaussianBlur stdDeviation="3" />
           </filter>
+          {/* The glow of the sun dies away towards the top edge: early in the evening it
+              reaches higher than the frame, and would be cut off in a straight line against
+              the plain blue of the text above. */}
+          <linearGradient id="dusk-fade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="240">
+            <stop offset="0" stopColor="#fff" stopOpacity="0" />
+            <stop offset="0.3" stopColor="#fff" stopOpacity="0.14" />
+            <stop offset="0.65" stopColor="#fff" stopOpacity="0.66" />
+            <stop offset="1" stopColor="#fff" stopOpacity="1" />
+          </linearGradient>
+          <mask id="dusk-top" maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="800">
+            <rect width="1600" height="800" fill="url(#dusk-fade)" />
+          </mask>
         </defs>
 
         <rect width="1600" height="800" fill="url(#dusk-sky)" />
@@ -115,9 +127,12 @@ export function DuskScene() {
           ))}
         </g>
 
-        <g data-dusk="sun">
-          <circle cx="760" cy="470" r="420" fill="url(#dusk-halo)" />
-          <circle cx="760" cy="470" r="92" fill="#fff3d6" filter="url(#dusk-soft)" />
+        {/* (The fade stays where it is while the sun moves under it.) */}
+        <g mask="url(#dusk-top)">
+          <g data-dusk="sun">
+            <circle cx="760" cy="470" r="420" fill="url(#dusk-halo)" />
+            <circle cx="760" cy="470" r="92" fill="#fff3d6" filter="url(#dusk-soft)" />
+          </g>
         </g>
       </svg>
 
@@ -125,7 +140,7 @@ export function DuskScene() {
       <p
         data-dusk="word"
         aria-hidden="true"
-        className="display absolute inset-x-0 top-[13%] whitespace-nowrap text-center text-[19.5vw] leading-none text-paper/90 lg:text-[17.5vw]"
+        className="display absolute inset-x-0 top-[11%] whitespace-nowrap text-center text-[23vw] leading-none text-paper/90 lg:text-[21vw]"
       >
         El Salvador
       </p>
@@ -190,8 +205,6 @@ export function DuskScene() {
             <path d="M914 262c40 86 106 172 214 262" />
           </g>
           <path fill="#f6c79c" opacity="0.5" d="M828 270c14-17 22-22 36-22h44c14 0 22 5 36 22-36-8-80-8-116 0Z" />
-          {/* The mouth of the crater: the sparks in the air start here (see Atmosphere). */}
-          <rect data-crater x="868" y="246" width="36" height="4" fill="none" />
         </g>
 
         <ellipse data-dusk="mist" cx="800" cy="668" rx="760" ry="36" fill="#f6cfaa" opacity="0.42" filter="url(#dusk-blur-lg)" />

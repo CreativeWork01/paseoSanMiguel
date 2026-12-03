@@ -6,9 +6,9 @@ import { ArchMark } from "@/components/ui/ArchMark";
 import { MQ } from "@/lib/gsap";
 
 /**
- * Fixed header. Over the hero's film it is a bar of smoked blue glass with light text; once
- * the film has been left it becomes a paper bar. From then on it slides away when
- * scrolling down and comes back when scrolling up.
+ * Fixed header. Over the hero's film it has no bar at all: the mark, the links and the
+ * telephone number stand straight on the picture. Once the film has been left it becomes a
+ * bar of paper, which slides away when scrolling down and comes back when scrolling up.
  *
  * One exception, on upright screens: while the dishes are being put together
  * (components/sections/Dishes.tsx) it stays. The plate sits in the upper part of the screen
@@ -44,17 +44,14 @@ export function Header() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-[transform,background-color,color,border-color,opacity] duration-700 ease-[var(--ease-out)] ${
-        solid
-          ? "border-b border-ink/10 bg-paper/90 text-ink backdrop-blur-md"
-          : // Over the video: a smoked-glass bar, so the links read against sky and brick alike.
-            "border-b border-paper/15 bg-[rgb(16_26_64/0.42)] text-paper backdrop-blur-md"
+      className={`fixed inset-x-0 top-0 z-50 border-b transition-[transform,background-color,color,border-color,opacity,backdrop-filter] duration-700 ease-[var(--ease-out)] ${
+        solid ? "border-ink/10 bg-paper/88 text-ink backdrop-blur-md" : "border-transparent text-paper"
       } ${hidden ? "-translate-y-full" : ""}`}
     >
       <div className="wrap flex h-[4.5rem] items-center justify-between gap-6">
         <a href="#top" className="flex items-center gap-3" aria-label={`${business.name}, back to top`}>
           <ArchMark className="h-6 w-auto" />
-          <span className="whitespace-nowrap font-display text-[1.35rem] leading-none tracking-[-0.01em]">{business.name}</span>
+          <span className="whitespace-nowrap font-display text-[1.6rem] leading-none tracking-[-0.01em]">{business.name}</span>
         </a>
 
         <nav aria-label="Sections" className="hidden lg:block">

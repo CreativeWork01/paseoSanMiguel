@@ -17,13 +17,14 @@ const glossary = [
 ];
 
 /**
- * Where the cooking comes from. The section starts in the blue of the sign over the roof
- * (also the flag's, and añil's, the indigo El Salvador once exported), turns into an
- * evening over the Chaparrastique volcano, and ends at night with a glossary.
+ * Where the cooking comes from: the one chapter of the page set in blue. It starts in the
+ * blue of the sign over the roof (also the flag's, and añil's, the indigo El Salvador once
+ * exported), turns into an evening over the Chaparrastique volcano, and ends at night with
+ * a glossary.
  */
 export function ElSalvador() {
   return (
-    <section id="el-salvador" data-air="embers" className="relative overflow-hidden bg-night text-paper">
+    <section id="el-salvador" className="relative overflow-hidden bg-night text-paper">
       <div className="bg-anil">
         <div className="wrap pb-[clamp(3rem,6vw,6rem)] pt-[clamp(4rem,8vw,8rem)]">
           {/* The flag, as three hairlines */}
@@ -73,7 +74,7 @@ export function ElSalvador() {
               data-build={index % 2 ? "right" : "left"}
               className="group grid gap-x-10 gap-y-2 border-b border-paper/25 py-6 transition-colors duration-500 hover:border-paper sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:items-baseline"
             >
-              <dt className="display text-[clamp(1.9rem,3.2vw,3.25rem)] transition-transform duration-700 ease-[var(--ease-out)] group-hover:translate-x-3">
+              <dt className="display text-[clamp(2.1rem,3.4vw,3.5rem)] transition-transform duration-700 ease-[var(--ease-out)] group-hover:translate-x-3">
                 <em>{entry.term}</em>
               </dt>
               <dd className="max-w-[40ch] text-paper/80">{entry.meaning}</dd>

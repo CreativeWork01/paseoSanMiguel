@@ -1,8 +1,9 @@
 /**
  * A video turned into an image sequence (see scripts/extract-frames.mjs) and drawn on a
  * canvas, one frame per position, so it can be tied to the scroll: forwards scrolling
- * down, backwards scrolling up. The walk through the dining room is played this way, and so
- * are the dishes that put themselves together (see scripts/extract-dishes.mjs).
+ * down, backwards scrolling up. The dishes that put themselves together are played this
+ * way (see scripts/extract-dishes.mjs), and so is the turning plate of pupusas, whose
+ * frames are cut-outs rendered in 3D (see scripts/extract-pupusa.mjs).
  */
 
 export type Sequence = {
@@ -115,6 +116,8 @@ export function createSequence(
     const wanted = Math.min(count - 1, Math.max(0, Math.round(state.frame)));
     const index = nearest(wanted);
     if (index < 0 || (index === drawn && !force)) return;
+    // A see-through canvas may be given cut-out pictures: the frame before must not show through.
+    if (!opaque) ctx.clearRect(0, 0, canvas.width, canvas.height);
     cover(ctx, images[index]!);
     if (glowCtx && glowCtx.canvas.width > 1) cover(glowCtx, images[index]!);
     drawn = index;

@@ -44,6 +44,7 @@ export const business = {
 export const nav = [
   { label: "The table", href: "#table" },
   { label: "Menu", href: "#menu" },
+  { label: "The pupusa", href: "#pupusa" },
   { label: "The house", href: "#house" },
   { label: "El Salvador", href: "#el-salvador" },
   { label: "Visit", href: "#visit" },

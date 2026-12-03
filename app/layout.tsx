@@ -25,14 +25,15 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#101a40",
+  themeColor: "#18110e",
   colorScheme: "light",
 };
 
 /**
  * Runs before first paint. Marks the document as JS-capable, makes a reload start at the
- * top (the walk in the hero should begin at the street), and puts the loading curtain down
- * for visitors who allow motion. Curtain.tsx lifts it; the timer here is the last resort.
+ * top (the page opens on its film), and, for visitors who allow motion, starts the opening:
+ * "is-loading" keeps the hero dark until its film is in (see "The opening" in globals.css).
+ * Hero.tsx ends it; the timer here is the last resort.
  */
 const BOOT = `(function(){
 var d=document.documentElement;d.classList.add("js");

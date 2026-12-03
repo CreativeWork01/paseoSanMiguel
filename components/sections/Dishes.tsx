@@ -6,6 +6,8 @@ import { gsap, ScrollTrigger, useGSAP, MQ } from "@/lib/gsap";
 import { createSequence, slowConnection, type Sequence } from "@/lib/sequence";
 import { getLenis } from "@/lib/lenis";
 import { dishes, dishFrames } from "@/content/dishes";
+import { menu } from "@/content/menu";
+import { Ticker } from "@/components/ui/Ticker";
 
 type SetName = keyof typeof dishFrames.sets;
 
@@ -15,7 +17,7 @@ const SCROLL = 135;
 /** With motion the dishes share one spot and take turns. */
 const STACK = "[grid-area:1/1]";
 /** A line of a title sits in a mask and slides up into it (padded, so tails of letters are not cut). */
-const MASK = "block overflow-hidden px-[0.08em] py-[0.14em] -mx-[0.08em] -my-[0.14em]";
+const MASK = "block overflow-hidden px-[0.08em] pb-[0.2em] pt-[0.12em] -mx-[0.08em] -mb-[0.2em] -mt-[0.12em]";
 
 const number = (index: number) => String(index + 1).padStart(2, "0");
 
@@ -157,7 +159,7 @@ export function Dishes() {
             // One tween for each line, not one staggered group: of a group, only the first
             // would be put in its starting place ahead of time.
             section.querySelectorAll(lines).forEach((line, n) => {
-              timeline.fromTo(line, { yPercent: 115 }, { yPercent: 0, duration: 0.07, ease: "power3.out" }, i + 0.035 + n * 0.012);
+              timeline.fromTo(line, { yPercent: 118 }, { yPercent: 0, duration: 0.07, ease: "power3.out" }, i + 0.035 + n * 0.012);
             });
             section.querySelectorAll(text).forEach((block, n) => {
               timeline.fromTo(block, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.05, ease: "power2.out" }, i + 0.06 + n * 0.01);
@@ -165,7 +167,7 @@ export function Dishes() {
           }
           if (i < last) {
             timeline
-              .fromTo(lines, { yPercent: 0 }, { yPercent: -115, duration: 0.045, stagger: 0.008, ease: "power2.in", immediateRender: false }, i + 0.89)
+              .fromTo(lines, { yPercent: 0 }, { yPercent: -118, duration: 0.045, stagger: 0.008, ease: "power2.in", immediateRender: false }, i + 0.89)
               .fromTo(text, { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -12, duration: 0.04, ease: "power1.in", immediateRender: false }, i + 0.89)
               .fromTo(article, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.001, immediateRender: false }, i + 0.994);
           }
@@ -232,16 +234,23 @@ export function Dishes() {
   );
 
   return (
-    <section ref={root} id="table" data-air="dust" aria-labelledby="table-title" className="relative bg-paper text-ink">
+    <section ref={root} id="table" aria-labelledby="table-title" className="relative bg-paper text-ink">
+      {/* What the kitchen makes, going by under the film. (The top of this section lies under
+          the film's rounded corners: see app/page.tsx.) */}
+      <Ticker
+        words={menu.map((section) => section.spanish)}
+        className="border-b border-ink/10 pb-[clamp(1rem,1.6vw,1.5rem)] pt-[calc(clamp(1.5rem,4vw,4rem)+clamp(1rem,1.6vw,1.5rem))] font-display text-[clamp(1.5rem,2.1vw,2.1rem)] italic leading-none text-ink/80"
+      />
+
       {/* Before the stage: what is about to happen. */}
-      <div className="wrap pb-[clamp(3rem,6vw,6rem)] pt-[clamp(6.5rem,13vw,13rem)]">
+      <div className="wrap pb-[clamp(3rem,6vw,6rem)] pt-[clamp(5rem,10vw,10.5rem)]">
         <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-8">
           <div>
             <p data-reveal className="label mb-6 flex items-center gap-3 text-brick">
               <span className="inline-block h-px w-10 bg-current" />
               From the kitchen · Made to order
             </p>
-            <h2 id="table-title" data-split className="display text-[clamp(2.9rem,min(9vw,19vh),11.5rem)]">
+            <h2 id="table-title" data-split className="display text-[clamp(3.4rem,min(10vw,20vh),12rem)]">
               Your table <em>is ready.</em>
             </h2>
           </div>
@@ -305,7 +314,7 @@ export function Dishes() {
                       {number(index)} / {number(dishes.length - 1)}
                     </span>
                   </p>
-                  <h3 className="display mt-[clamp(0.5rem,1.6svh,1.25rem)] text-[clamp(1.9rem,min(9.5vw,5.2svh),3.6rem)] wide:text-[clamp(1.9rem,min(3.9vw,8.5lvh),5.25rem)]">
+                  <h3 className="display mt-[clamp(0.5rem,1.6svh,1.25rem)] text-[clamp(2.3rem,min(11.5vw,6.2svh),4.25rem)] wide:text-[clamp(2.4rem,min(4.9vw,10.5lvh),6.5rem)]">
                     <span className={MASK}>
                       <span data-dish-line className="block whitespace-nowrap will-change-transform">
                         {dish.title}
@@ -335,7 +344,7 @@ export function Dishes() {
                       </li>
                     ))}
                   </ol>
-                  <p data-dish-text className="mt-[clamp(0.75rem,2svh,1.75rem)] font-display text-[clamp(1.35rem,2vw,1.9rem)] leading-none">
+                  <p data-dish-text className="mt-[clamp(0.75rem,2svh,1.75rem)] font-display text-[clamp(1.6rem,2.3vw,2.25rem)] leading-none">
                     {dish.price ?? "Ask at the counter"}
                   </p>
                 </article>
@@ -393,12 +402,12 @@ export function Dishes() {
                 {number(index)} / {number(dishes.length - 1)}
               </span>
             </p>
-            <h3 className="display mt-3 text-[clamp(1.6rem,2.6vw,2.6rem)]">
+            <h3 className="display mt-3 text-[clamp(2rem,3vw,3rem)]">
               {dish.title} <em>{dish.accent}</em>
             </h3>
             <p className="mt-3 max-w-[32rem] text-ink/75">{dish.note}</p>
             <p className="label mt-4 text-ink/55">{dish.steps.map((step) => step.name).join(" · ")}</p>
-            <p className="mt-4 font-display text-[1.5rem] leading-none">{dish.price ?? "Ask at the counter"}</p>
+            <p className="mt-4 font-display text-[1.75rem] leading-none">{dish.price ?? "Ask at the counter"}</p>
           </li>
         ))}
       </ul>

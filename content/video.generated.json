@@ -1,5 +1,16 @@
 {
   "duration": 4,
-  "version": "mx3w6dw9",
+  "closing": {
+    "speed": 1.02,
+    "wide": [
+      0.507,
+      0.569
+    ],
+    "upright": [
+      0.521,
+      0.569
+    ]
+  },
+  "version": "mx85jgva",
   "placeholder": "data:image/webp;base64,UklGRqYAAABXRUJQVlA4IJoAAABwBACdASogABIAPu1gqE2ppSOiMAgBMB2JYgCuHCBZqrC5WBnOnn8GFYXIAAD+WHSQfqFcvnb7vqx4wPAp418v26V5DAzUNV1oouNVvs8x8/r/O3J6L63E1LgiSyzeHy3VqqtrgXiGXbOFAOsG8+CTpdm/JFRx4IFWHJVGdI2LkJSIYGoN9ZAV5+YoHPV0DRtPoI1ZMZsYWQAA"
 }
