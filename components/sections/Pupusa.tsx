@@ -27,7 +27,7 @@ const steps = [
     name: "Inside",
     title: "The cheese",
     accent: "always stretches.",
-    text: "Quesillo melted into the beans. Pull one apart and see how far it goes.",
+    text: "Quesillo, melted all the way through. Pull one apart and see how far it goes.",
   },
 ];
 
